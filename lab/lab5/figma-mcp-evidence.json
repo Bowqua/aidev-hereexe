@@ -1,0 +1,261 @@
+{
+  "source": "SourceCraft local ui_messages.json, selected MCP responses; not a live recheck",
+  "taskId": "01a1b20f-c2c4-7750-acb7-2dec542d6a23",
+  "timeZone": "Asia/Yekaterinburg",
+  "completionResultTime": "2026-11-06T23:49:45.563000+05:00",
+  "connection": {
+    "ts": 1793988775790,
+    "response": {
+      "_mcp": "figma-console-mcp",
+      "transport": "websocket",
+      "activeFileKey": "RCLcYEGymMAVkQvAkVFOf7",
+      "files": [
+        {
+          "fileName": "Untitled",
+          "fileKey": "RCLcYEGymMAVkQvAkVFOf7",
+          "currentPage": "Page 1",
+          "isActive": true,
+          "connectedAt": 1793987484667,
+          "url": "https://www.figma.com/design/RCLcYEGymMAVkQvAkVFOf7/Untitled"
+        }
+      ],
+      "totalFiles": 1
+    }
+  },
+  "frameAndComponentAudit": {
+    "ts": 1793989987966,
+    "success": true,
+    "fileContext": {
+      "fileName": "Untitled",
+      "fileKey": "RCLcYEGymMAVkQvAkVFOf7"
+    },
+    "result": {
+      "frames": [
+        {
+          "frame": "Э-05 Поездка — создание",
+          "id": "4:87",
+          "w": 1440,
+          "h": 900,
+          "rootAL": "VERTICAL",
+          "texts": 21,
+          "instances": 7,
+          "instanceNames": [
+            "Поле: Название",
+            "Поле: Дата начала",
+            "Поле: Дата окончания",
+            "Поле: Описание (необязательно)",
+            "Поле: Общий бюджет, ₽ (необязательно)",
+            "Сохранить",
+            "Отмена"
+          ],
+          "autoLayoutFrames": 23,
+          "overflowBottom": 0,
+          "overflowRight": 0,
+          "outside": false
+        },
+        {
+          "frame": "Э-06 Поездка — пустая",
+          "id": "4:131",
+          "w": 1440,
+          "h": 900,
+          "rootAL": "VERTICAL",
+          "texts": 25,
+          "instances": 8,
+          "instanceNames": [
+            "Редактировать поездку",
+            "Удалить поездку",
+            "Добавить место",
+            "Блок: Бюджет",
+            "Блок: Расходы",
+            "Блок: Остаток",
+            "Изменить бюджет",
+            "Добавить расход"
+          ],
+          "autoLayoutFrames": 22,
+          "overflowBottom": 0,
+          "overflowRight": 0,
+          "outside": false
+        },
+        {
+          "frame": "Э-07 Место — добавление",
+          "id": "4:178",
+          "w": 1440,
+          "h": 900,
+          "rootAL": "VERTICAL",
+          "texts": 25,
+          "instances": 8,
+          "instanceNames": [
+            "Поле: Название",
+            "Поле: Дата посещения",
+            "Выбор: Местный часовой пояс",
+            "Поле: Время начала",
+            "Поле: Время окончания (необязательно)",
+            "Поле: Описание (необязательно)",
+            "Сохранить",
+            "Отмена"
+          ],
+          "autoLayoutFrames": 26,
+          "overflowBottom": 0,
+          "overflowRight": 0,
+          "outside": false
+        },
+        {
+          "frame": "Э-09 Расход — добавление",
+          "id": "4:229",
+          "w": 1440,
+          "h": 900,
+          "rootAL": "VERTICAL",
+          "texts": 17,
+          "instances": 5,
+          "instanceNames": [
+            "Поле: Название",
+            "Поле: Сумма, ₽",
+            "Выбор: Категория",
+            "Сохранить",
+            "Отмена"
+          ],
+          "autoLayoutFrames": 19,
+          "overflowBottom": 0,
+          "overflowRight": 0,
+          "outside": false
+        },
+        {
+          "frame": "Э-06 Поездка — готовый план",
+          "id": "5:296",
+          "w": 1440,
+          "h": 900,
+          "rootAL": "VERTICAL",
+          "texts": 58,
+          "instances": 31,
+          "instanceNames": [
+            "Редактировать поездку",
+            "Удалить поездку",
+            "Место: Британский музей",
+            "Редактировать",
+            "Удалить",
+            "Выше",
+            "Ниже",
+            "Место: Тауэрский мост",
+            "Редактировать",
+            "Удалить",
+            "Выше",
+            "Ниже"
+          ],
+          "autoLayoutFrames": 55,
+          "overflowBottom": 0,
+          "overflowRight": 0,
+          "outside": false
+        },
+        {
+          "frame": "Э-06 Поездка — превышение бюджета",
+          "id": "5:535",
+          "w": 1440,
+          "h": 900,
+          "rootAL": "VERTICAL",
+          "texts": 65,
+          "instances": 35,
+          "instanceNames": [
+            "Редактировать поездку",
+            "Удалить поездку",
+            "Место: Британский музей",
+            "Редактировать",
+            "Удалить",
+            "Выше",
+            "Ниже",
+            "Место: Тауэрский мост",
+            "Редактировать",
+            "Удалить",
+            "Выше",
+            "Ниже"
+          ],
+          "autoLayoutFrames": 61,
+          "overflowBottom": 0,
+          "overflowRight": 0,
+          "outside": false
+        },
+        {
+          "frame": "Э-04 Мои поездки — список",
+          "id": "5:661",
+          "w": 1440,
+          "h": 900,
+          "rootAL": "VERTICAL",
+          "texts": 13,
+          "instances": 2,
+          "instanceNames": [
+            "Создать поездку",
+            "Поездка: Лондон"
+          ],
+          "autoLayoutFrames": 14,
+          "overflowBottom": 0,
+          "overflowRight": 0,
+          "outside": false
+        }
+      ],
+      "components": [
+        {
+          "name": "Кнопка",
+          "type": "COMPONENT_SET",
+          "variants": [
+            "Тип=Основная",
+            "Тип=Вторичная",
+            "Тип=Опасная",
+            "Тип=Недоступная"
+          ]
+        },
+        {
+          "name": "Поле",
+          "type": "COMPONENT_SET",
+          "variants": [
+            "Состояние=Обычное",
+            "Состояние=Ошибка",
+            "Состояние=Недоступное"
+          ]
+        },
+        {
+          "name": "Выбор",
+          "type": "COMPONENT_SET",
+          "variants": [
+            "Тип=Категория",
+            "Тип=Пояс"
+          ]
+        },
+        {
+          "name": "Блок суммы",
+          "type": "COMPONENT_SET",
+          "variants": [
+            "Тип=Бюджет",
+            "Тип=Расходы",
+            "Тип=Остаток"
+          ]
+        },
+        {
+          "name": "Предупреждение",
+          "type": "COMPONENT_SET",
+          "variants": [
+            "Тип=Предупреждение",
+            "Тип=Ошибка"
+          ]
+        },
+        {
+          "name": "Карточка поездки",
+          "type": "COMPONENT",
+          "variants": null
+        },
+        {
+          "name": "Строка расхода",
+          "type": "COMPONENT",
+          "variants": null
+        },
+        {
+          "name": "Карточка места",
+          "type": "COMPONENT_SET",
+          "variants": [
+            "Положение=Среднее",
+            "Положение=Первое",
+            "Положение=Последнее"
+          ]
+        }
+      ]
+    }
+  }
+}
