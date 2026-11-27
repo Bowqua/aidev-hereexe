@@ -1,0 +1,96 @@
+{
+  "source": "Selected SourceCraft MCP responses during correction; snapshot, not a live recheck",
+  "taskId": "01a1b20f-c2c4-7750-acb7-2dec542d6a23",
+  "timeZone": "Asia/Yekaterinburg",
+  "completionResultTime": "2026-11-07T00:04:45.782000+05:00",
+  "diagnostics": [
+    {
+      "ts": 1793991503850,
+      "success": true,
+      "result": {
+        "problems": [
+          {
+            "frame": "Э-06 Поездка — превышение бюджета",
+            "text": "Удалить",
+            "textW": 66,
+            "textRight": 1405,
+            "innerR": 1388,
+            "parent": "Бюджет"
+          }
+        ],
+        "colW": 79,
+        "colSizing": "AUTO/AUTO",
+        "childrenInfo": [
+          {
+            "chars": "Отель",
+            "w": 46,
+            "autoResize": "WIDTH_AND_HEIGHT"
+          },
+          {
+            "chars": "проживание",
+            "w": 79,
+            "autoResize": "WIDTH_AND_HEIGHT"
+          }
+        ]
+      },
+      "fileContext": {
+        "fileName": "Untitled",
+        "fileKey": "RCLcYEGymMAVkQvAkVFOf7"
+      }
+    },
+    {
+      "ts": 1793991549436,
+      "success": true,
+      "result": {
+        "problems": [],
+        "info": [
+          {
+            "frame": "Э-04 Мои поездки — список",
+            "overflowBottom": 0,
+            "overflowRight": 0,
+            "addPlaceBtn": null,
+            "texts": {
+              "Мои поездки": 95,
+              "Поездки по городу": null,
+              "Дополнительные расходы": null
+            }
+          },
+          {
+            "frame": "Э-06 Поездка — готовый план",
+            "overflowBottom": 0,
+            "overflowRight": 0,
+            "addPlaceBtn": {
+              "present": true,
+              "w": 129,
+              "fill": "#ffdd2d"
+            },
+            "texts": {
+              "Мои поездки": 102,
+              "Поездки по городу": 137,
+              "Дополнительные расходы": null
+            }
+          },
+          {
+            "frame": "Э-06 Поездка — превышение бюджета",
+            "overflowBottom": 0,
+            "overflowRight": 0,
+            "addPlaceBtn": {
+              "present": true,
+              "w": 129,
+              "fill": "#ffdd2d"
+            },
+            "texts": {
+              "Мои поездки": 102,
+              "Поездки по городу": 137,
+              "Дополнительные расходы": 195
+            }
+          }
+        ]
+      },
+      "fileContext": {
+        "fileName": "Untitled",
+        "fileKey": "RCLcYEGymMAVkQvAkVFOf7"
+      }
+    }
+  ]
+}
