@@ -2,6 +2,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 
+def validate_budget(budget_kop: int | None) -> int | None:
+    raise NotImplementedError
+
+
 @dataclass(frozen=True)
 class BudgetSummary:
     spent_kop: int
