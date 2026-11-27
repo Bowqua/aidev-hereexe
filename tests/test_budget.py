@@ -10,6 +10,7 @@ class CalculateBudgetTests(unittest.TestCase):
     def assert_summary(self, summary, expected):
         actual = (summary.spent_kop, summary.remaining_kop, summary.over_kop)
         self.assertEqual(actual, expected)
+        self.assertEqual(tuple(map(type, actual)), tuple(map(type, expected)))
 
     def test_london_within_budget(self):
         summary = calculate_budget(10_000_000, LONDON_EXPENSES)
