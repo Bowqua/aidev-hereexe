@@ -2,6 +2,16 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 
 
+def validate_budget(budget_kop: int | None) -> int | None:
+    if budget_kop is None:
+        return None
+    if type(budget_kop) is not int:
+        raise TypeError("budget_kop must be an integer number of kopecks or None")
+    if budget_kop < 0:
+        raise ValueError("budget_kop must be non-negative")
+    return budget_kop
+
+
 @dataclass(frozen=True)
 class BudgetSummary:
     spent_kop: int
