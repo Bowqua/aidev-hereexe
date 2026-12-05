@@ -1,0 +1,20 @@
+Команда: python -m unittest discover -s tests -v
+Исходный коммит: 45ce0e7
+Python 3.14.5
+test_additional_expense_exceeds_budget (test_budget.CalculateBudgetTests.test_additional_expense_exceeds_budget) ... ok
+test_empty_expenses_leave_full_budget (test_budget.CalculateBudgetTests.test_empty_expenses_leave_full_budget) ... ok
+test_expenses_equal_budget (test_budget.CalculateBudgetTests.test_expenses_equal_budget) ... ok
+test_london_within_budget (test_budget.CalculateBudgetTests.test_london_within_budget) ... ok
+test_missing_budget_has_no_balance_or_overrun (test_budget.CalculateBudgetTests.test_missing_budget_has_no_balance_or_overrun) ... ok
+test_one_kopeck_stays_exact_with_large_budget (test_budget.CalculateBudgetTests.test_one_kopeck_stays_exact_with_large_budget) ... ok
+test_zero_budget_counts_as_set (test_budget.CalculateBudgetTests.test_zero_budget_counts_as_set) ... ok
+test_calculates_with_the_validated_budget (test_budget_validation.BudgetValidationIntegrationTests.test_calculates_with_the_validated_budget) ... ok
+test_accepts_exact_kopecks_and_missing_budget (test_budget_validation.ValidateBudgetTests.test_accepts_exact_kopecks_and_missing_budget) ... ok
+test_rejects_negative_budget (test_budget_validation.ValidateBudgetTests.test_rejects_negative_budget) ... ok
+test_rejects_non_integer_values_without_coercion (test_budget_validation.ValidateBudgetTests.test_rejects_non_integer_values_without_coercion) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.001s
+
+OK
+Exit code: 0
