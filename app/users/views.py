@@ -1,7 +1,7 @@
 import json
 
 from django.db import IntegrityError, transaction
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render
 from django.views.decorators.http import require_GET, require_POST
 from psycopg.errors import UniqueViolation
@@ -70,3 +70,18 @@ def register(request):
 
 def csrf_failure(request, reason=""):
     return api_error(403, "csrf_failed", "Запрос отклонён")
+
+
+@require_GET
+def index(request):
+    return HttpResponse(status=501)
+
+
+@require_GET
+def trips_page(request):
+    return HttpResponse(status=501)
+
+
+@require_POST
+def login(request):
+    return HttpResponse(status=501)
