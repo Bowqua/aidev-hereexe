@@ -88,6 +88,21 @@ body {
     padding: clamp(24px, 8vh, 80px) 16px 32px;
 }
 
+.trips-main {
+    max-width: 1080px;
+    margin-inline: auto;
+    padding: 32px;
+}
+
+.empty-trips {
+    width: 100%;
+}
+
+.empty-trips h2 {
+    margin: 0;
+    font: 700 1.25rem/1.4 var(--title-font);
+}
+
 .panel {
     width: min(100%, 440px);
     padding: 32px;
@@ -193,6 +208,10 @@ input[aria-invalid="true"] {
 
     .panel {
         padding: 24px;
+    }
+
+    .trips-main {
+        padding: 24px 16px;
     }
 
     h1 {

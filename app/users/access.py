@@ -1,10 +1,18 @@
+from uuid import UUID
+
+from django.db.models import QuerySet
+from django.http import HttpRequest
+
+
 class AuthenticationRequired(Exception):
     pass
 
 
-def require_actor(request):
-    raise NotImplementedError("Actor lookup")
+def require_actor(request: HttpRequest) -> UUID:
+    if not request.user.is_authenticated:
+        raise AuthenticationRequired
+    return request.user.pk
 
 
-def owned_trip_queryset(queryset, actor_id, trip_id):
-    raise NotImplementedError("Owner-scoped lookup")
+def owned_trip_queryset(queryset: QuerySet, actor_id: UUID, trip_id: UUID) -> QuerySet:
+    return queryset.filter(pk=trip_id, owner_id=actor_id)

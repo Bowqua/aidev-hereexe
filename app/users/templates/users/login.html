@@ -2,7 +2,7 @@
 {% block form_title %}Вход{% endblock %}
 {% block heading %}Вход{% endblock %}
 {% block form_attributes %}
-                action="{% url 'login-page' %}" data-pending="Входим…"
+                action="{% url 'login' %}" data-success="{% url 'trips-page' %}" data-pending="Входим…"
                 data-failure="Не удалось войти. Повторите попытку"
 {% endblock %}
 {% block submit_label %}Войти{% endblock %}

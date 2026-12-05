@@ -81,9 +81,34 @@ def check_registration(page, email):
     print("Регистрация: ошибки формата и длины, успешное создание, дубликат и переход на форму входа")
 
 
+def check_login(page, email):
+    page.goto(f"{ORIGIN}/trips/")
+    expect(page).to_have_url(f"{ORIGIN}/login/")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.screenshot(path=EVIDENCE_DIR / "login-desktop.png")
+    fill_credentials(page, email, "<invalid>'")
+    page.get_by_role("button", name="Войти").click()
+    expect(page.get_by_text("Неверный email или пароль", exact=True)).to_be_visible()
+    assert "<invalid>" not in page.content()
+
+    fill_credentials(page, email.upper(), PASSWORD)
+    check_failed_request(
+        page, "login", "Входим…", "Войти", "Не удалось войти. Повторите попытку",
+        email.upper(), PASSWORD,
+    )
+    expect(page.get_by_role("heading", name="Вход")).to_be_visible()
+    page.get_by_role("button", name="Повторить").click()
+    expect(page).to_have_url(f"{ORIGIN}/trips/")
+    expect(page.get_by_role("heading", name="Мои поездки")).to_be_visible()
+    expect(page.get_by_text("Пока нет поездок", exact=True)).to_be_visible()
+    session = next(cookie for cookie in page.context.cookies() if cookie["name"] == "sessionid")
+    assert session["httpOnly"] and session["secure"] and session["sameSite"] == "Lax"
+    print("Вход: редирект гостя, общее сообщение ошибки, успешный вход и атрибуты cookie")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", choices=("registration",), default="registration")
+    parser.add_argument("--stage", choices=("registration", "login"), default="login")
     args = parser.parse_args()
     email = f"traveler-{uuid4().hex[:8]}@example.com"
     with sync_playwright() as playwright:
@@ -91,6 +116,8 @@ def main():
         print(f"Chrome {browser.version}, origin {ORIGIN}, этап {args.stage}")
         page = browser.new_page()
         check_registration(page, email)
+        if args.stage == "login":
+            check_login(page, email)
         browser.close()
 
 

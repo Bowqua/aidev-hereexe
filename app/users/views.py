@@ -1,11 +1,14 @@
 import json
 
+from django.contrib.auth import authenticate, login as start_session
 from django.db import IntegrityError, transaction
-from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.http import JsonResponse
+from django.shortcuts import redirect, render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 from psycopg.errors import UniqueViolation
 
+from .access import AuthenticationRequired, require_actor
 from .credentials import EMAIL_TAKEN, normalize_email, registration_errors
 from .models import User
 
@@ -44,6 +47,7 @@ def login_page(request):
 
 
 @require_POST
+@never_cache
 def register(request):
     data = json_object(request)
     if data is None:
@@ -62,9 +66,9 @@ def register(request):
         with transaction.atomic():
             user = User.objects.create_user(email, password)
     except IntegrityError as error:
-        if not isinstance(error.__cause__, UniqueViolation) or not User.objects.filter(email=email).exists():
-            raise
-        return api_error(422, "email_taken", EMAIL_TAKEN, {"email": EMAIL_TAKEN})
+        if isinstance(error.__cause__, UniqueViolation) and User.objects.filter(email=email).exists():
+            return api_error(422, "email_taken", EMAIL_TAKEN, {"email": EMAIL_TAKEN})
+        raise
     return JsonResponse({"id": user.pk}, status=201)
 
 
@@ -73,15 +77,33 @@ def csrf_failure(request, reason=""):
 
 
 @require_GET
+@never_cache
 def index(request):
-    return HttpResponse(status=501)
+    return redirect("trips-page" if request.user.is_authenticated else "login-page")
 
 
 @require_GET
+@never_cache
 def trips_page(request):
-    return HttpResponse(status=501)
+    try:
+        require_actor(request)
+    except AuthenticationRequired:
+        return redirect("login-page")
+    return render(request, "users/trips.html")
 
 
 @require_POST
+@never_cache
 def login(request):
-    return HttpResponse(status=501)
+    data = json_object(request)
+    if data is None:
+        return bad_request()
+
+    email = data.get("email")
+    password = data.get("password")
+    if isinstance(email, str) and isinstance(password, str):
+        user = authenticate(request, email=normalize_email(email), password=password)
+        if user is not None:
+            start_session(request, user)
+            return JsonResponse({"id": user.pk})
+    return api_error(401, "invalid_credentials", "Неверный email или пароль")
