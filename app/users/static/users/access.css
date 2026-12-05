@@ -171,6 +171,30 @@ a {
     cursor: wait;
 }
 
+.logout-form {
+    position: relative;
+    justify-items: end;
+}
+
+.logout-button {
+    background: transparent;
+    color: var(--surface);
+    cursor: pointer;
+}
+
+.logout-button:disabled {
+    opacity: .7;
+    cursor: wait;
+}
+
+.logout-form .form-error {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: min(240px, calc(100vw - 32px));
+    z-index: 1;
+}
+
 .alternate {
     display: inline-flex;
     align-items: center;

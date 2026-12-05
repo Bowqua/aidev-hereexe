@@ -1,6 +1,6 @@
 import json
 
-from django.contrib.auth import authenticate, login as start_session
+from django.contrib.auth import authenticate, login as start_session, logout as end_session
 from django.db import IntegrityError, transaction
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
@@ -110,5 +110,15 @@ def login(request):
 
 
 @require_POST
+@never_cache
 def logout(request):
-    return HttpResponse(status=501)
+    try:
+        require_actor(request)
+    except AuthenticationRequired:
+        return api_error(401, "auth_required", "Войдите в аккаунт")
+
+    if json_object(request) != {}:
+        return bad_request()
+
+    end_session(request)
+    return HttpResponse(status=204)

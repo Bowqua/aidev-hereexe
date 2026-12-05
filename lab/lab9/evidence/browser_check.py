@@ -106,9 +106,41 @@ def check_login(page, email):
     print("Вход: редирект гостя, общее сообщение ошибки, успешный вход и атрибуты cookie")
 
 
+def check_logout(page, email):
+    trips_url = f"{ORIGIN}/trips/"
+    check_widths(page, "Выйти")
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.screenshot(path=EVIDENCE_DIR / "trips-mobile.png")
+    old_session = next(cookie for cookie in page.context.cookies() if cookie["name"] == "sessionid")
+
+    with page.expect_response(f"{ORIGIN}/api/v1/auth/logout") as event:
+        page.get_by_role("button", name="Выйти").click()
+    assert event.value.status == 204
+    expect(page).to_have_url(f"{ORIGIN}/login/")
+    assert not any(cookie["name"] == "sessionid" for cookie in page.context.cookies())
+
+    page.goto(trips_url)
+    expect(page).to_have_url(f"{ORIGIN}/login/")
+    page.reload()
+    expect(page.get_by_role("heading", name="Вход")).to_be_visible()
+    other_context = page.context.browser.new_context()
+    try:
+        other_context.add_cookies([old_session])
+        other_page = other_context.new_page()
+        other_page.goto(trips_url)
+        expect(other_page).to_have_url(f"{ORIGIN}/login/")
+    finally:
+        other_context.close()
+
+    fill_credentials(page, email, PASSWORD)
+    page.get_by_role("button", name="Войти").click()
+    expect(page).to_have_url(trips_url)
+    print("Выход: 204, прежняя cookie отклонена, повторный вход работает")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", choices=("registration", "login"), default="login")
+    parser.add_argument("--stage", choices=("registration", "login", "all"), default="all")
     args = parser.parse_args()
     email = f"traveler-{uuid4().hex[:8]}@example.com"
     with sync_playwright() as playwright:
@@ -116,8 +148,10 @@ def main():
         print(f"Chrome {browser.version}, origin {ORIGIN}, этап {args.stage}")
         page = browser.new_page()
         check_registration(page, email)
-        if args.stage == "login":
+        if args.stage in ("login", "all"):
             check_login(page, email)
+        if args.stage == "all":
+            check_logout(page, email)
         browser.close()
 
 
