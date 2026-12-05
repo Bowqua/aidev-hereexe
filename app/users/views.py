@@ -5,11 +5,12 @@ from django.db import IntegrityError, transaction
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
+from django.views.decorators.csrf import csrf_exempt, csrf_protect
 from django.views.decorators.http import require_GET, require_POST
 from psycopg.errors import UniqueViolation
 
 from .access import AuthenticationRequired, require_actor
-from .credentials import EMAIL_TAKEN, normalize_email, registration_errors
+from .credentials import EMAIL_TAKEN, normalize_email, registration_errors, valid_email
 from .models import User
 
 
@@ -27,13 +28,22 @@ def reject_non_json_constant(value):
 def json_object(request):
     try:
         data = json.loads(request.body.decode("utf-8"), parse_constant=reject_non_json_constant)
-    except ValueError:
+        if not isinstance(data, dict):
+            return None
+        # JSON escapes can introduce unpaired surrogates after UTF-8 decoding.
+        json.dumps(data, ensure_ascii=False).encode("utf-8")
+    except (ValueError, RecursionError):
         return None
-    return data if isinstance(data, dict) else None
+    return data
 
 
 def bad_request():
     return api_error(400, "bad_request", "Некорректный запрос")
+
+
+def auth_post(view):
+    # Check the method first, then apply CSRF protection to every accepted POST.
+    return csrf_exempt(require_POST(csrf_protect(never_cache(view))))
 
 
 @require_GET
@@ -46,8 +56,7 @@ def login_page(request):
     return render(request, "users/login.html")
 
 
-@require_POST
-@never_cache
+@auth_post
 def register(request):
     data = json_object(request)
     if data is None:
@@ -92,25 +101,24 @@ def trips_page(request):
     return render(request, "users/trips.html")
 
 
-@require_POST
-@never_cache
+@auth_post
 def login(request):
     data = json_object(request)
     if data is None:
         return bad_request()
 
-    email = data.get("email")
+    raw_email = data.get("email")
+    email = normalize_email(raw_email) if isinstance(raw_email, str) else ""
     password = data.get("password")
-    if isinstance(email, str) and isinstance(password, str):
-        user = authenticate(request, email=normalize_email(email), password=password)
+    if valid_email(email) and isinstance(password, str):
+        user = authenticate(request, email=email, password=password)
         if user is not None:
             start_session(request, user)
             return JsonResponse({"id": user.pk})
     return api_error(401, "invalid_credentials", "Неверный email или пароль")
 
 
-@require_POST
-@never_cache
+@auth_post
 def logout(request):
     try:
         require_actor(request)

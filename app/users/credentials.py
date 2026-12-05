@@ -11,13 +11,19 @@ def normalize_email(email: str) -> str:
     return email.strip().lower()
 
 
-def registration_errors(email: str, password: object) -> dict[str, str]:
-    fields = {}
+def valid_email(email: str) -> bool:
+    if len(email) > 254:
+        return False
     try:
-        if len(email) > 254:
-            raise ValidationError(INVALID_EMAIL)
         validate_email(email)
     except ValidationError:
+        return False
+    return True
+
+
+def registration_errors(email: str, password: object) -> dict[str, str]:
+    fields = {}
+    if not valid_email(email):
         fields["email"] = INVALID_EMAIL
     if not isinstance(password, str) or len(password) < 8:
         fields["password"] = SHORT_PASSWORD
