@@ -10,6 +10,26 @@
 3. Нужны Git и браузер. Агента в IDE и облако подключим позже — инструкция будет в задании.
 4. Проверка: `git status` — ветка `main`, рабочее дерево чистое.
 
+## Локальный запуск Let's Go
+
+Нужны Python 3.13 или 3.14 и запущенный Docker с Compose. В PowerShell из корня:
+
+```powershell
+python -m venv .venv
+. .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+$env:LETSGO_DB_PASSWORD = python -c "import secrets; print(secrets.token_hex(24))"
+$env:LETSGO_SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+$env:LETSGO_DEBUG = "1"
+docker compose up -d --wait db
+python app/manage.py migrate --noinput
+python app/manage.py runserver 127.0.0.1:8000
+```
+
+Для браузера используйте `http://localhost:8000/`. PostgreSQL 17 слушает только `127.0.0.1:55432`. При занятом порте задайте `LETSGO_DB_PORT` до запуска контейнера и Django. При повторном запуске используйте те же значения секретов из локального окружения: пароль создаётся при первом запуске тома, ключ Django подписывает состояние сеанса. Для временной остановки БД используйте `docker compose stop db`.
+
+Изолированную тестовую БД создаёт Django. [Команды и сценарии проверок](docs/testing.md#контрольные-случаи-s-03).
+
 ## Структура репозитория
 | Путь | Что там |
 |---|---|
