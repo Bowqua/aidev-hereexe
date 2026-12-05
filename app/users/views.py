@@ -2,7 +2,7 @@ import json
 
 from django.contrib.auth import authenticate, login as start_session
 from django.db import IntegrityError, transaction
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
@@ -107,3 +107,8 @@ def login(request):
             start_session(request, user)
             return JsonResponse({"id": user.pk})
     return api_error(401, "invalid_credentials", "Неверный email или пароль")
+
+
+@require_POST
+def logout(request):
+    return HttpResponse(status=501)
