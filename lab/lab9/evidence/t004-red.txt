@@ -1,0 +1,189 @@
+Python 3.14.5
+postgres (PostgreSQL) 17.12
+
+Команда: python app/manage.py test users.tests.test_registration -v 2
+Creating test database for alias 'default' ('test_lets_go')...
+
+Found 8 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: staticfiles
+  Apply all migrations: auth, contenttypes, sessions, users
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying sessions.0001_initial... OK
+test_email_length_limit_applies_after_normalization (users.tests.test_registration.RegistrationTests.test_email_length_limit_applies_after_normalization) ... FAIL
+test_get_and_missing_csrf_cannot_create_account (users.tests.test_registration.RegistrationTests.test_get_and_missing_csrf_cannot_create_account) ... ok
+test_invalid_json_and_non_object_are_bad_request (users.tests.test_registration.RegistrationTests.test_invalid_json_and_non_object_are_bad_request) ...
+  test_invalid_json_and_non_object_are_bad_request (users.tests.test_registration.RegistrationTests.test_invalid_json_and_non_object_are_bad_request) (body=b'{') ... FAIL
+  test_invalid_json_and_non_object_are_bad_request (users.tests.test_registration.RegistrationTests.test_invalid_json_and_non_object_are_bad_request) (body=b'[]') ... FAIL
+  test_invalid_json_and_non_object_are_bad_request (users.tests.test_registration.RegistrationTests.test_invalid_json_and_non_object_are_bad_request) (body=b'\xff') ... FAIL
+  test_invalid_json_and_non_object_are_bad_request (users.tests.test_registration.RegistrationTests.test_invalid_json_and_non_object_are_bad_request) (body=b'{"value":NaN}') ... FAIL
+test_normalizes_email_and_reports_duplicate (users.tests.test_registration.RegistrationTests.test_normalizes_email_and_reports_duplicate) ... FAIL
+test_passwords_use_individual_salts_and_preserve_original_characters (users.tests.test_registration.RegistrationTests.test_passwords_use_individual_salts_and_preserve_original_characters) ... FAIL
+test_registration_creates_account_and_forms_are_reachable (users.tests.test_registration.RegistrationTests.test_registration_creates_account_and_forms_are_reachable) ... FAIL
+test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) ...
+  test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) (email_type='str', password_type='str', code='invalid_email') ... FAIL
+  test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) (email_type='str', password_type='str', code='password_too_short') ... FAIL
+  test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) (email_type='NoneType', password_type='int', code='invalid_email') ... FAIL
+  test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) (email_type='str', password_type='str', code='invalid_email') ... FAIL
+test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) ... FAIL
+test_concurrent_insert_creates_one_account_and_reports_duplicate (users.tests.test_registration.RegistrationRaceTests.test_concurrent_insert_creates_one_account_and_reports_duplicate) ... FAIL
+
+======================================================================
+FAIL: test_email_length_limit_applies_after_normalization (users.tests.test_registration.RegistrationTests.test_email_length_limit_applies_after_normalization)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 93, in test_email_length_limit_applies_after_normalization
+    self.assertEqual(post_registration(self.client, f" {address} ").status_code, 201)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 201
+
+======================================================================
+FAIL: test_invalid_json_and_non_object_are_bad_request (users.tests.test_registration.RegistrationTests.test_invalid_json_and_non_object_are_bad_request) (body=b'{')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 122, in test_invalid_json_and_non_object_are_bad_request
+    self.assertEqual(response.status_code, 400)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 400
+
+======================================================================
+FAIL: test_invalid_json_and_non_object_are_bad_request (users.tests.test_registration.RegistrationTests.test_invalid_json_and_non_object_are_bad_request) (body=b'[]')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 122, in test_invalid_json_and_non_object_are_bad_request
+    self.assertEqual(response.status_code, 400)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 400
+
+======================================================================
+FAIL: test_invalid_json_and_non_object_are_bad_request (users.tests.test_registration.RegistrationTests.test_invalid_json_and_non_object_are_bad_request) (body=b'\xff')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 122, in test_invalid_json_and_non_object_are_bad_request
+    self.assertEqual(response.status_code, 400)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 400
+
+======================================================================
+FAIL: test_invalid_json_and_non_object_are_bad_request (users.tests.test_registration.RegistrationTests.test_invalid_json_and_non_object_are_bad_request) (body=b'{"value":NaN}')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 122, in test_invalid_json_and_non_object_are_bad_request
+    self.assertEqual(response.status_code, 400)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 400
+
+======================================================================
+FAIL: test_normalizes_email_and_reports_duplicate (users.tests.test_registration.RegistrationTests.test_normalizes_email_and_reports_duplicate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 48, in test_normalizes_email_and_reports_duplicate
+    self.assertEqual(created.status_code, 201)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 201
+
+======================================================================
+FAIL: test_passwords_use_individual_salts_and_preserve_original_characters (users.tests.test_registration.RegistrationTests.test_passwords_use_individual_salts_and_preserve_original_characters)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 105, in test_passwords_use_individual_salts_and_preserve_original_characters
+    self.assertEqual(response.status_code, 201)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 201
+
+======================================================================
+FAIL: test_registration_creates_account_and_forms_are_reachable (users.tests.test_registration.RegistrationTests.test_registration_creates_account_and_forms_are_reachable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 38, in test_registration_creates_account_and_forms_are_reachable
+    self.assertEqual(response.status_code, 201)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 201
+
+======================================================================
+FAIL: test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) (email_type='str', password_type='str', code='invalid_email')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 75, in test_reports_specific_field_errors_and_leaves_database_empty
+    self.assertEqual(response.status_code, 422)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 422
+
+======================================================================
+FAIL: test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) (email_type='str', password_type='str', code='password_too_short')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 75, in test_reports_specific_field_errors_and_leaves_database_empty
+    self.assertEqual(response.status_code, 422)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 422
+
+======================================================================
+FAIL: test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) (email_type='NoneType', password_type='int', code='invalid_email')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 75, in test_reports_specific_field_errors_and_leaves_database_empty
+    self.assertEqual(response.status_code, 422)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 422
+
+======================================================================
+FAIL: test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) (email_type='str', password_type='str', code='invalid_email')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 75, in test_reports_specific_field_errors_and_leaves_database_empty
+    self.assertEqual(response.status_code, 422)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 422
+
+======================================================================
+FAIL: test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 84, in test_reports_specific_field_errors_and_leaves_database_empty
+    self.assertEqual(response.status_code, 422)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 422
+
+======================================================================
+FAIL: test_concurrent_insert_creates_one_account_and_reports_duplicate (users.tests.test_registration.RegistrationRaceTests.test_concurrent_insert_creates_one_account_and_reports_duplicate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_registration.py", line 162, in test_concurrent_insert_creates_one_account_and_reports_duplicate
+    self.assertEqual(sorted(response.status_code for response in responses), [201, 422])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [501, 501] != [201, 422]
+
+First differing element 0:
+501
+201
+
+- [501, 501]
++ [201, 422]
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.192s
+
+FAILED (failures=14)
+Destroying test database for alias 'default' ('test_lets_go')...
+
+  Applying users.0001_initial... OK
+System check identified no issues (0 silenced).
+Exit code: 1

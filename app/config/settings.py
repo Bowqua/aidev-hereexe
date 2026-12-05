@@ -45,3 +45,4 @@ LANGUAGE_CODE = "ru"
 STATIC_URL = "/static/"
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
+CSRF_FAILURE_VIEW = "users.views.csrf_failure"
