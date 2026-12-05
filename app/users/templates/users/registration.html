@@ -1,0 +1,12 @@
+{% extends "users/auth_form.html" %}
+{% block form_title %}Регистрация{% endblock %}
+{% block heading %}Регистрация{% endblock %}
+{% block form_attributes %}
+                action="{% url 'register' %}" data-success="{% url 'login-page' %}"
+                data-pending="Регистрируем…" data-failure="Не удалось зарегистрироваться. Повторите попытку"
+{% endblock %}
+{% block password_autocomplete %}new-password{% endblock %}
+{% block password_description %}password-hint password-error{% endblock %}
+{% block password_hint %}<p class="hint" id="password-hint">Не менее 8 символов</p>{% endblock %}
+{% block submit_label %}Зарегистрироваться{% endblock %}
+{% block alternate_link %}<a class="alternate" href="{% url 'login-page' %}">Уже есть аккаунт? Войти</a>{% endblock %}

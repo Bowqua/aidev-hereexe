@@ -1,0 +1,201 @@
+:root {
+    --canvas: #edf3f7;
+    --surface: #fff;
+    --ink: #142a3b;
+    --muted: #4b6172;
+    --border: #c6d5df;
+    --control-border: #667d8c;
+    --action: #ffdd2d;
+    --focus: #075a83;
+    --error: #a21b24;
+    --error-surface: #fdebec;
+    --title-font: Manrope, Inter, system-ui, sans-serif;
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--canvas);
+    font: 1rem/1.5 Inter, system-ui, sans-serif;
+}
+
+.site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 32px;
+    background: var(--ink);
+    color: var(--surface);
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    font: 800 1.25rem/1.4 var(--title-font);
+}
+
+.brand-mark {
+    position: relative;
+    display: inline-block;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--action);
+    color: var(--ink);
+}
+
+.mark-path {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 9px;
+    height: 16px;
+    border-right: 2px solid;
+    border-bottom: 2px solid;
+}
+
+.mark-path::before, .mark-path::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+}
+
+.mark-path::before {
+    left: 7px;
+    width: 10px;
+    height: 2px;
+}
+
+.mark-path::after {
+    left: -2px;
+    bottom: -3px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    box-shadow: 16px -14px currentColor;
+}
+
+.auth-main {
+    display: grid;
+    justify-items: center;
+    padding: clamp(24px, 8vh, 80px) 16px 32px;
+}
+
+.panel {
+    width: min(100%, 440px);
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+}
+
+h1 {
+    margin: 0 0 24px;
+    font: 800 2rem/1.25 var(--title-font);
+    overflow-wrap: anywhere;
+}
+
+form, .field {
+    display: grid;
+    gap: 16px;
+}
+
+.field {
+    gap: 4px;
+}
+
+label {
+    font-weight: 600;
+}
+
+input, button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 12px;
+    border: 1px solid var(--control-border);
+    border-radius: 10px;
+    font: inherit;
+}
+
+input {
+    width: 100%;
+    color: var(--ink);
+    background: var(--surface);
+}
+
+a {
+    color: var(--focus);
+}
+
+:is(a, input, button):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+.site-header :focus-visible {
+    outline-color: var(--action);
+}
+
+.primary-button {
+    background: var(--action);
+    border-color: var(--action);
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.primary-button:disabled {
+    opacity: .7;
+    cursor: wait;
+}
+
+.alternate {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 12px;
+}
+
+.hint, .field-error, .form-error {
+    margin: 0;
+    font-size: .875rem;
+}
+
+.hint {
+    color: var(--muted);
+}
+
+.field-error, .form-error {
+    color: var(--error);
+}
+
+input[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.form-error {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--error-surface);
+}
+
+@media (max-width: 520px) {
+    .site-header {
+        padding-inline: 16px;
+    }
+
+    .panel {
+        padding: 24px;
+    }
+
+    h1 {
+        font-size: 1.625rem;
+    }
+}
