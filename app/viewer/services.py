@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 from django.apps import apps
 
 from finance.budget import calculate_budget
+from finance.services import finance_snapshot, list_finance
 from trips.models import Trip
 from users.access import require_owned_trip
 
@@ -42,10 +43,11 @@ def list_trips(actor_id: UUID, viewer_tz: ZoneInfo) -> list[dict]:
             "budget_kop",
         )
     )
+    spent_by_trip = list_finance([row["id"] for row in trips])
     items = []
     for row in trips:
         budget_kop = None if row["budget_kop"] is None else int(row["budget_kop"])
-        summary = calculate_budget(budget_kop, [])
+        spent_kop = spent_by_trip.get(row["id"], 0)
         items.append(
             {
                 "id": str(row["id"]),
@@ -54,7 +56,7 @@ def list_trips(actor_id: UUID, viewer_tz: ZoneInfo) -> list[dict]:
                 "endDate": row["end_date"].isoformat(),
                 "status": compute_trip_status(row["start_date"], row["end_date"], today),
                 "budgetKop": _kop_str(budget_kop),
-                "spentKop": str(summary.spent_kop),
+                "spentKop": str(spent_kop),
                 "_start_date": row["start_date"],
             }
         )
@@ -69,7 +71,7 @@ def trip_detail(actor_id: UUID, trip_id: UUID, viewer_tz: ZoneInfo) -> dict:
     trip = Trip.objects.get(pk=ref.id)
     today = datetime.now(viewer_tz).date()
     budget_kop = trip.budget_kop_int
-    summary = calculate_budget(budget_kop, [])
+    snap = finance_snapshot(trip.pk, budget_kop)
     places = []
     if apps.is_installed("itinerary"):
         from itinerary.services import ordered_places
@@ -81,11 +83,11 @@ def trip_detail(actor_id: UUID, trip_id: UUID, viewer_tz: ZoneInfo) -> dict:
         "startDate": trip.start_date.isoformat(),
         "endDate": trip.end_date.isoformat(),
         "status": compute_trip_status(trip.start_date, trip.end_date, today),
-        "budgetKop": _kop_str(budget_kop),
-        "spentKop": str(summary.spent_kop),
-        "remainingKop": _kop_str(summary.remaining_kop),
-        "overKop": _kop_str(summary.over_kop),
+        "budgetKop": snap["budgetKop"],
+        "spentKop": snap["spentKop"],
+        "remainingKop": snap["remainingKop"],
+        "overKop": snap["overKop"],
         "description": trip.description,
         "places": places,
-        "expenses": [],
+        "expenses": snap["expenses"],
     }

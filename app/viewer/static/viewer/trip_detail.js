@@ -123,6 +123,57 @@ if (root) {
         });
     }
 
+    const CATEGORY_LABELS = {
+        lodging: "проживание",
+        food: "питание",
+        transport: "транспорт",
+        entertainment: "развлечения",
+        other: "другое",
+    };
+
+    function renderExpenses(expenses) {
+        const container = document.getElementById("expenses-list");
+        container.textContent = "";
+        if (!expenses || expenses.length === 0) {
+            const p = document.createElement("p");
+            p.textContent = "Расходов пока нет";
+            container.appendChild(p);
+            return;
+        }
+        for (const exp of expenses) {
+            const card = document.createElement("article");
+            card.className = "trip-card";
+
+            const title = document.createElement("h3");
+            title.textContent = exp.title;
+
+            const meta = document.createElement("p");
+            meta.textContent = `${CATEGORY_LABELS[exp.category] || exp.category} · ${formatRubles(exp.amountKop)}`;
+
+            const actions = document.createElement("div");
+            actions.className = "trip-card__actions";
+
+            const editA = document.createElement("a");
+            editA.className = "secondary-button";
+            editA.href = `/trips/${tripId}/expenses/${exp.id}/edit/`;
+            editA.textContent = "Редактировать";
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "secondary-button";
+            delBtn.textContent = "Удалить";
+            delBtn.addEventListener("click", () => {
+                if (window.confirm(`Удалить расход «${exp.title}»?`)) {
+                    sendAction(`/api/v1/trips/${tripId}/expenses/${exp.id}`, "DELETE");
+                }
+            });
+
+            actions.append(editA, delBtn);
+            card.append(title, meta, actions);
+            container.appendChild(card);
+        }
+    }
+
     async function loadDetail() {
         const resp = await fetch(`/api/v1/trips/${tripId}?viewerTz=${encodeURIComponent(viewerTz)}`, {
             credentials: "same-origin",
@@ -135,7 +186,16 @@ if (root) {
         document.getElementById("spent-value").textContent = formatRubles(detail.spentKop);
         document.getElementById("remaining-value").textContent =
             detail.remainingKop === null ? "—" : formatRubles(detail.remainingKop);
+        const overBanner = document.getElementById("overbudget-warning");
+        if (detail.overKop && detail.overKop !== "0") {
+            overBanner.hidden = false;
+            overBanner.textContent = `Расходы превышают бюджет на ${formatRubles(detail.overKop)}`;
+        } else {
+            overBanner.hidden = true;
+            overBanner.textContent = "";
+        }
         renderPlaces(detail.places);
+        renderExpenses(detail.expenses);
     }
 
     loadDetail();
