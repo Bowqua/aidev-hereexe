@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     "users.apps.UsersConfig",
     "saving.apps.SavingConfig",
     "trips.apps.TripsConfig",
+    "viewer.apps.ViewerConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
