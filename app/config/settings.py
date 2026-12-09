@@ -17,6 +17,7 @@ INSTALLED_APPS = [
     "saving.apps.SavingConfig",
     "trips.apps.TripsConfig",
     "itinerary.apps.ItineraryConfig",
+    "finance.apps.FinanceConfig",
     "viewer.apps.ViewerConfig",
 ]
 MIDDLEWARE = [
