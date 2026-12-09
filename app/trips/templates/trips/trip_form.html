@@ -13,7 +13,7 @@
         {% include "users/brand.html" %}
         <h1 class="auth-title">{{ page_title }}</h1>
 
-        <form id="trip-form" data-mode="{{ mode }}" data-submit-url="{{ submit_url }}" data-submit-method="{{ submit_method }}" data-cancel-url="{{ cancel_url }}" novalidate>
+        <form id="trip-form" data-mode="{{ mode }}" data-submit-url="{{ submit_url }}" data-submit-method="{{ submit_method }}" data-cancel-url="{{ cancel_url }}" data-warnings-url="{{ warnings_url|default:'' }}" novalidate>
             {% csrf_token %}
             <div class="field-group">
                 <label class="field-label" for="id_title">Название</label>

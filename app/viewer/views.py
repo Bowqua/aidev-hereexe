@@ -34,7 +34,7 @@ def trip_detail_api(request, actor_id, trip_id):
     if request.method in ("PATCH", "DELETE"):
         from trips.views import trip_item_api
 
-        return trip_item_api(request)
+        return trip_item_api(request, trip_id)
 
     parsed_id = _parse_trip_uuid(trip_id)
     if parsed_id is None:

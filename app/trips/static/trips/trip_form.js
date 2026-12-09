@@ -18,7 +18,43 @@ if (form) {
     const cancelBtn = document.getElementById("trip-cancel");
     const submitBtn = document.getElementById("trip-submit");
     const statusBanner = document.getElementById("form-status");
+    const warningsBanner = document.getElementById("period-warnings");
     const dirtyGuard = attachDirtyGuard(form, cancelBtn, form.dataset.cancelUrl || "/trips/");
+
+    const refreshPeriodWarnings = async () => {
+        if (!warningsBanner || !form.dataset.warningsUrl) {
+            return;
+        }
+        const s = form.startDate.value;
+        const e = form.endDate.value;
+        if (!s || !e || e < s) {
+            warningsBanner.hidden = true;
+            warningsBanner.textContent = "";
+            return;
+        }
+        try {
+            const url = `${form.dataset.warningsUrl}?startDate=${encodeURIComponent(s)}&endDate=${encodeURIComponent(e)}`;
+            const resp = await fetch(url, { credentials: "same-origin" });
+            if (!resp.ok) {
+                return;
+            }
+            const data = await resp.json();
+            if (data.warnings && data.warnings.length > 0) {
+                warningsBanner.hidden = false;
+                warningsBanner.textContent = "Некоторые места выходят за даты поездки. Их можно оставить";
+            } else {
+                warningsBanner.hidden = true;
+                warningsBanner.textContent = "";
+            }
+        } catch {
+            // Non-blocking preview check
+        }
+    };
+
+    if (form.dataset.mode === "edit") {
+        form.startDate.addEventListener("change", refreshPeriodWarnings);
+        form.endDate.addEventListener("change", refreshPeriodWarnings);
+    }
 
     let currentKey = generateIdempotencyKey();
     let lastPayloadJson = "";
