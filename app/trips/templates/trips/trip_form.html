@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} — Let's Go{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'users/access.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="auth-shell">
+    <section class="auth-card">
+        {% include "users/brand.html" %}
+        <h1 class="auth-title">{{ page_title }}</h1>
+
+        <form id="trip-form" data-mode="{{ mode }}" data-submit-url="{{ submit_url }}" data-submit-method="{{ submit_method }}" data-cancel-url="{{ cancel_url }}" novalidate>
+            {% csrf_token %}
+            <div class="field-group">
+                <label class="field-label" for="id_title">Название</label>
+                <input class="field-input" id="id_title" name="title" type="text" maxlength="100" value="{{ trip.title|default:'' }}" required>
+                <p class="field-error" data-error-for="title"></p>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="id_start_date">Дата начала</label>
+                <input class="field-input" id="id_start_date" name="startDate" type="date" value="{{ trip.start_date|date:'Y-m-d'|default:'' }}" required>
+                <p class="field-hint">Можно указать дату в прошлом</p>
+                <p class="field-error" data-error-for="startDate"></p>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="id_end_date">Дата окончания</label>
+                <input class="field-input" id="id_end_date" name="endDate" type="date" value="{{ trip.end_date|date:'Y-m-d'|default:'' }}" required>
+                <p class="field-error" data-error-for="endDate"></p>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="id_description">Описание (необязательно)</label>
+                <textarea class="field-input" id="id_description" name="description" rows="3" maxlength="5000">{{ trip.description|default:'' }}</textarea>
+                <p class="field-error" data-error-for="description"></p>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="id_budget">Общий бюджет, ₽ (необязательно)</label>
+                <input class="field-input" id="id_budget" name="budgetRub" type="text" inputmode="decimal" value="{{ budget_rub|default:'' }}">
+                <p class="field-hint">Если бюджет не задан, остаток не рассчитывается</p>
+                <p class="field-error" data-error-for="budgetKop"></p>
+            </div>
+
+            <div class="form-banner" id="period-warnings" hidden></div>
+            <div class="form-banner form-banner--error" id="form-status" hidden></div>
+
+            <div class="form-actions">
+                <button class="primary-button" id="trip-submit" type="submit">Сохранить</button>
+                <button class="secondary-button" id="trip-cancel" type="button">Отмена</button>
+            </div>
+        </form>
+    </section>
+</main>
+<script type="module" src="{% static 'trips/trip_form.js' %}"></script>
+{% endblock %}
