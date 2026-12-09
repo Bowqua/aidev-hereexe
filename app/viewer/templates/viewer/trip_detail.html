@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ trip.title }} — Let's Go{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{% static 'users/access.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="auth-shell" id="trip-detail-root" data-trip-id="{{ trip.pk }}">
+    <section class="auth-card auth-card--wide">
+        {% include "users/brand.html" %}
+        <p><a href="/trips/">К моим поездкам</a></p>
+        <h1 class="auth-title" id="trip-title">{{ trip.title }}</h1>
+        <p id="trip-dates">{{ trip.start_date|date:"d.m.Y" }}–{{ trip.end_date|date:"d.m.Y" }}</p>
+        <p id="trip-description">{{ trip.description }}</p>
+
+        <div class="trip-actions">
+            <a class="secondary-button" href="/trips/{{ trip.pk }}/edit/">Редактировать поездку</a>
+            <button class="secondary-button" id="delete-trip-btn" type="button">Удалить поездку</button>
+        </div>
+
+        <p class="form-banner" id="detail-status" hidden></p>
+
+        <div class="trip-panels">
+            <section class="panel" aria-labelledby="route-heading">
+                <div class="panel__header">
+                    <h2 id="route-heading">Маршрут</h2>
+                    <a class="primary-button" href="/trips/{{ trip.pk }}/places/new/">Добавить место</a>
+                </div>
+                <div id="places-list">
+                    <p>Мест пока нет</p>
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="finance-heading">
+                <div class="panel__header">
+                    <h2 id="finance-heading">Бюджет и расходы</h2>
+                    <div class="panel__actions">
+                        <a class="secondary-button" href="/trips/{{ trip.pk }}/budget/">Изменить бюджет</a>
+                        <a class="primary-button" href="/trips/{{ trip.pk }}/expenses/new/">Добавить расход</a>
+                    </div>
+                </div>
+                <div id="finance-summary">
+                    <p>Общий бюджет: <span id="budget-value">—</span></p>
+                    <p>Расходы: <span id="spent-value">0,00 ₽</span></p>
+                    <p>Остаток: <span id="remaining-value">—</span></p>
+                    <p class="form-banner form-banner--error" id="overbudget-warning" hidden></p>
+                </div>
+                <div id="expenses-list">
+                    <p>Расходов пока нет</p>
+                </div>
+            </section>
+        </div>
+    </section>
+</main>
+<script type="module" src="{% static 'viewer/trip_detail.js' %}"></script>
+{% endblock %}

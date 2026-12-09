@@ -33,8 +33,13 @@ def trip_create_page(request):
     )
 
 
-@protected_endpoint(["POST"])
+@protected_endpoint(["GET", "POST"])
 def trips_collection(request, actor_id):
+    if request.method == "GET":
+        from viewer.views import handle_trips_list
+
+        return handle_trips_list(request, actor_id)
+
     data = json_object(request)
     if data is None:
         return bad_request()

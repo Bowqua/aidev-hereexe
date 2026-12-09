@@ -1,25 +1,34 @@
 {% extends "base.html" %}
 {% load static %}
-{% block title %}Мои поездки · Let's Go{% endblock %}
+
+{% block title %}Мои поездки — Let's Go{% endblock %}
+
 {% block head %}
-    <link rel="stylesheet" href="{% static 'users/access.css' %}">
-    <script type="module" src="{% static 'users/access.js' %}"></script>
+<link rel="stylesheet" href="{% static 'users/access.css' %}">
 {% endblock %}
+
 {% block content %}
-    <header class="site-header">
-        {% include "users/brand.html" %}
-        <form class="logout-form" action="{% url 'logout' %}" method="post" data-auth-form
-              data-success="{% url 'login-page' %}" data-pending="Выходим…"
-              data-failure="Не удалось выйти. Повторите попытку">
-            {% csrf_token %}
-            <p class="form-error" data-form-error role="alert" hidden></p>
-            <button class="logout-button" type="submit">Выйти</button>
-        </form>
-    </header>
-    <main class="trips-main">
-        <h1>Мои поездки</h1>
-        <section class="panel empty-trips">
-            <h2>Пока нет поездок</h2>
-        </section>
-    </main>
+<main class="auth-shell">
+    <section class="auth-card auth-card--wide">
+        <div class="trips-header">
+            <div>
+                {% include "users/brand.html" %}
+                <h1 class="auth-title">Мои поездки</h1>
+            </div>
+            <div class="trips-header__actions">
+                <a class="primary-button" href="/trips/new/">Создать поездку</a>
+                <form id="logout-form" data-logout-url="{% url 'logout' %}" novalidate>
+                    {% csrf_token %}
+                    <button class="secondary-button" id="logout-button" type="submit">Выйти</button>
+                </form>
+            </div>
+        </div>
+        <p class="form-banner form-banner--error" id="logout-status" hidden></p>
+        <p class="form-banner" id="trips-status">Загрузка поездок…</p>
+        <div id="trips-list"></div>
+        <aside class="trip-preview" id="trip-preview" hidden></aside>
+    </section>
+</main>
+<script type="module" src="{% static 'users/access.js' %}"></script>
+<script type="module" src="{% static 'viewer/trips_list.js' %}"></script>
 {% endblock %}
