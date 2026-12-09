@@ -14,6 +14,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.staticfiles",
     "users.apps.UsersConfig",
+    "saving.apps.SavingConfig",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
