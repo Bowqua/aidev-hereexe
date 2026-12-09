@@ -16,6 +16,7 @@ INSTALLED_APPS = [
     "users.apps.UsersConfig",
     "saving.apps.SavingConfig",
     "trips.apps.TripsConfig",
+    "itinerary.apps.ItineraryConfig",
     "viewer.apps.ViewerConfig",
 ]
 MIDDLEWARE = [
