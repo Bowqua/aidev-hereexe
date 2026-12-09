@@ -1,0 +1,57 @@
+Команда: python app/manage.py test config.tests.test_foundation -v 2
+Python 3.14.5
+postgres (PostgreSQL) 17.12
+Creating test database for alias 'default' ('test_lets_go')...
+
+Found 3 test(s).
+Operations to perform:
+  Apply all migrations: auth, contenttypes, sessions
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+test_first_user_migration_is_applied (config.tests.test_foundation.FoundationTests.test_first_user_migration_is_applied) ... FAIL
+test_project_uses_its_uuid_user_model (config.tests.test_foundation.FoundationTests.test_project_uses_its_uuid_user_model) ... FAIL
+test_session_round_trips_on_postgresql_17 (config.tests.test_foundation.FoundationTests.test_session_round_trips_on_postgresql_17) ... ok
+
+======================================================================
+FAIL: test_first_user_migration_is_applied (config.tests.test_foundation.FoundationTests.test_first_user_migration_is_applied)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\config\tests\test_foundation.py", line 17, in test_first_user_migration_is_applied
+    self.assertIn(("users", "0001_initial"), applied)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('users', '0001_initial') not found in {('contenttypes', '0001_initial'): <Migration: Migration 0001_initial for contenttypes>, ('contenttypes', '0002_remove_content_type_name'): <Migration: Migration 0002_remove_content_type_name for contenttypes>, ('auth', '0001_initial'): <Migration: Migration 0001_initial for auth>, ('auth', '0002_alter_permission_name_max_length'): <Migration: Migration 0002_alter_permission_name_max_length for auth>, ('auth', '0003_alter_user_email_max_length'): <Migration: Migration 0003_alter_user_email_max_length for auth>, ('auth', '0004_alter_user_username_opts'): <Migration: Migration 0004_alter_user_username_opts for auth>, ('auth', '0005_alter_user_last_login_null'): <Migration: Migration 0005_alter_user_last_login_null for auth>, ('auth', '0006_require_contenttypes_0002'): <Migration: Migration 0006_require_contenttypes_0002 for auth>, ('auth', '0007_alter_validators_add_error_messages'): <Migration: Migration 0007_alter_validators_add_error_messages for auth>, ('auth', '0008_alter_user_username_max_length'): <Migration: Migration 0008_alter_user_username_max_length for auth>, ('auth', '0009_alter_user_last_name_max_length'): <Migration: Migration 0009_alter_user_last_name_max_length for auth>, ('auth', '0010_alter_group_name_max_length'): <Migration: Migration 0010_alter_group_name_max_length for auth>, ('auth', '0011_update_proxy_permissions'): <Migration: Migration 0011_update_proxy_permissions for auth>, ('auth', '0012_alter_user_first_name_max_length'): <Migration: Migration 0012_alter_user_first_name_max_length for auth>, ('sessions', '0001_initial'): <Migration: Migration 0001_initial for sessions>}
+
+======================================================================
+FAIL: test_project_uses_its_uuid_user_model (config.tests.test_foundation.FoundationTests.test_project_uses_its_uuid_user_model)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\config\tests\test_foundation.py", line 11, in test_project_uses_its_uuid_user_model
+    self.assertEqual(user_model._meta.label, "users.User")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'auth.User' != 'users.User'
+- auth.User
++ users.User
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.058s
+
+FAILED (failures=2)
+Destroying test database for alias 'default' ('test_lets_go')...
+
+  Applying sessions.0001_initial... OK
+System check identified no issues (0 silenced).
+Exit code: 1

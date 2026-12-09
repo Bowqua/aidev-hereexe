@@ -1,0 +1,43 @@
+name: Проверки Let's Go
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.13', '3.14']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Подготовить изолированное окружение
+        run: |
+          python - <<'PY'
+          import os
+          import secrets
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as environment:
+              for name in ("LETSGO_DB_PASSWORD", "LETSGO_SECRET_KEY"):
+                  value = secrets.token_hex(32)
+                  print(f"::add-mask::{value}")
+                  environment.write(f"{name}={value}\n")
+          PY
+      - run: docker compose up -d --wait db
+      - run: python -m unittest discover -s tests -v
+      - run: python app/manage.py check
+      - run: python app/manage.py makemigrations --check --dry-run
+      - run: python app/manage.py migrate --noinput
+      - run: python app/manage.py test config users -v 2

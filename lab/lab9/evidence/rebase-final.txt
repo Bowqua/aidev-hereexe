@@ -1,0 +1,101 @@
+Коммит после переноса: 51442ed
+Python 3.14.5
+postgres (PostgreSQL) 17.12
+
+Команда: python app/manage.py test config users -v 2
+Creating test database for alias 'default' ('test_lets_go')...
+
+Found 27 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: staticfiles
+  Apply all migrations: auth, contenttypes, sessions, users
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying sessions.0001_initial... OK
+test_first_user_migration_is_applied (config.tests.test_foundation.FoundationTests.test_first_user_migration_is_applied) ... ok
+test_project_uses_its_uuid_user_model (config.tests.test_foundation.FoundationTests.test_project_uses_its_uuid_user_model) ... ok
+test_session_round_trips_on_postgresql_17 (config.tests.test_foundation.FoundationTests.test_session_round_trips_on_postgresql_17) ... ok
+test_invalid_email_is_rejected_before_backend_lookup (users.tests.test_auth_boundary.AuthBoundaryTests.test_invalid_email_is_rejected_before_backend_lookup) ... ok
+test_non_scalar_unicode_in_json_is_bad_request (users.tests.test_auth_boundary.AuthBoundaryTests.test_non_scalar_unicode_in_json_is_bad_request) ... ok
+test_unsupported_method_always_returns_post_allow_header (users.tests.test_auth_boundary.AuthBoundaryTests.test_unsupported_method_always_returns_post_allow_header) ... ok
+test_correct_password_opens_the_protected_page_using_server_session (users.tests.test_login.LoginTests.test_correct_password_opens_the_protected_page_using_server_session) ... ok
+test_get_and_no_csrf_cannot_create_session (users.tests.test_login.LoginTests.test_get_and_no_csrf_cannot_create_session) ... ok
+test_invalid_credentials_share_one_message_and_do_not_create_session (users.tests.test_login.LoginTests.test_invalid_credentials_share_one_message_and_do_not_create_session) ... ok
+test_invalid_json_and_non_object_are_bad_request (users.tests.test_login.LoginTests.test_invalid_json_and_non_object_are_bad_request) ... ok
+test_login_rotates_csrf (users.tests.test_login.LoginTests.test_login_rotates_csrf) ... ok
+test_trips_redirect_without_session_or_with_invalid_session (users.tests.test_login.LoginTests.test_trips_redirect_without_session_or_with_invalid_session) ... ok
+test_invalid_or_nonempty_json_is_rejected_without_ending_the_session (users.tests.test_logout.LogoutTests.test_invalid_or_nonempty_json_is_rejected_without_ending_the_session) ... ok
+test_logout_deletes_server_session_and_old_cookie_cannot_reopen_trips (users.tests.test_logout.LogoutTests.test_logout_deletes_server_session_and_old_cookie_cannot_reopen_trips) ... ok
+test_logout_leaves_second_session_for_the_same_account_active (users.tests.test_logout.LogoutTests.test_logout_leaves_second_session_for_the_same_account_active) ... ok
+test_logout_requires_a_valid_session (users.tests.test_logout.LogoutTests.test_logout_requires_a_valid_session) ... ok
+test_missing_csrf_and_get_are_rejected_without_ending_the_session (users.tests.test_logout.LogoutTests.test_missing_csrf_and_get_are_rejected_without_ending_the_session) ... ok
+test_email_length_limit_applies_after_normalization (users.tests.test_registration.RegistrationTests.test_email_length_limit_applies_after_normalization) ... ok
+test_get_and_missing_csrf_cannot_create_account (users.tests.test_registration.RegistrationTests.test_get_and_missing_csrf_cannot_create_account) ... ok
+test_invalid_json_and_non_object_are_bad_request (users.tests.test_registration.RegistrationTests.test_invalid_json_and_non_object_are_bad_request) ... ok
+test_normalizes_email_and_reports_duplicate (users.tests.test_registration.RegistrationTests.test_normalizes_email_and_reports_duplicate) ... ok
+test_passwords_use_individual_salts_and_preserve_original_characters (users.tests.test_registration.RegistrationTests.test_passwords_use_individual_salts_and_preserve_original_characters) ... ok
+test_registration_creates_account_and_forms_are_reachable (users.tests.test_registration.RegistrationTests.test_registration_creates_account_and_forms_are_reachable) ... ok
+test_reports_specific_field_errors_and_leaves_database_empty (users.tests.test_registration.RegistrationTests.test_reports_specific_field_errors_and_leaves_database_empty) ... ok
+test_actor_is_taken_from_authenticated_request (users.tests.test_login.AccessTests.test_actor_is_taken_from_authenticated_request) ... ok
+test_future_trip_query_uses_the_actor_and_record_id_together (users.tests.test_login.AccessTests.test_future_trip_query_uses_the_actor_and_record_id_together) ... ok
+test_concurrent_insert_creates_one_account_and_reports_duplicate (users.tests.test_registration.RegistrationRaceTests.test_concurrent_insert_creates_one_account_and_reports_duplicate) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 30.323s
+
+OK
+Destroying test database for alias 'default' ('test_lets_go')...
+
+  Applying users.0001_initial... OK
+System check identified no issues (0 silenced).
+Exit code: 0
+
+Команда: python -m unittest discover -s tests -v
+test_additional_expense_exceeds_budget (test_budget.CalculateBudgetTests.test_additional_expense_exceeds_budget) ... ok
+test_empty_expenses_leave_full_budget (test_budget.CalculateBudgetTests.test_empty_expenses_leave_full_budget) ... ok
+test_expenses_equal_budget (test_budget.CalculateBudgetTests.test_expenses_equal_budget) ... ok
+test_london_within_budget (test_budget.CalculateBudgetTests.test_london_within_budget) ... ok
+test_missing_budget_has_no_balance_or_overrun (test_budget.CalculateBudgetTests.test_missing_budget_has_no_balance_or_overrun) ... ok
+test_one_kopeck_stays_exact_with_large_budget (test_budget.CalculateBudgetTests.test_one_kopeck_stays_exact_with_large_budget) ... ok
+test_zero_budget_counts_as_set (test_budget.CalculateBudgetTests.test_zero_budget_counts_as_set) ... ok
+test_calculates_with_the_validated_budget (test_budget_validation.BudgetValidationIntegrationTests.test_calculates_with_the_validated_budget) ... ok
+test_accepts_exact_kopecks_and_missing_budget (test_budget_validation.ValidateBudgetTests.test_accepts_exact_kopecks_and_missing_budget) ... ok
+test_rejects_negative_budget (test_budget_validation.ValidateBudgetTests.test_rejects_negative_budget) ... ok
+test_rejects_non_integer_values_without_coercion (test_budget_validation.ValidateBudgetTests.test_rejects_non_integer_values_without_coercion) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.001s
+
+OK
+Exit code: 0
+
+Команда: python app/manage.py check
+System check identified no issues (0 silenced).
+Exit code: 0
+
+Команда: python app/manage.py makemigrations --check --dry-run
+No changes detected
+Exit code: 0
+
+Команда: python app/manage.py migrate --noinput
+Operations to perform:
+  Apply all migrations: auth, contenttypes, sessions, users
+Running migrations:
+  No migrations to apply.
+Exit code: 0

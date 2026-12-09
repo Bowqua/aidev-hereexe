@@ -1,0 +1,165 @@
+Python 3.14.5
+postgres (PostgreSQL) 17.12
+
+Команда: python app/manage.py test users.tests.test_login -v 2
+Creating test database for alias 'default' ('test_lets_go')...
+
+Found 8 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: staticfiles
+  Apply all migrations: auth, contenttypes, sessions, users
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying sessions.0001_initial... OK
+test_correct_password_opens_the_protected_page_using_server_session (users.tests.test_login.LoginTests.test_correct_password_opens_the_protected_page_using_server_session) ... FAIL
+test_get_and_no_csrf_cannot_create_session (users.tests.test_login.LoginTests.test_get_and_no_csrf_cannot_create_session) ... ok
+test_invalid_credentials_share_one_message_and_do_not_create_session (users.tests.test_login.LoginTests.test_invalid_credentials_share_one_message_and_do_not_create_session) ...
+  test_invalid_credentials_share_one_message_and_do_not_create_session (users.tests.test_login.LoginTests.test_invalid_credentials_share_one_message_and_do_not_create_session) (email_type='str', password_type='str') ... FAIL
+  test_invalid_credentials_share_one_message_and_do_not_create_session (users.tests.test_login.LoginTests.test_invalid_credentials_share_one_message_and_do_not_create_session) (email_type='str', password_type='str') ... FAIL
+  test_invalid_credentials_share_one_message_and_do_not_create_session (users.tests.test_login.LoginTests.test_invalid_credentials_share_one_message_and_do_not_create_session) (email_type='str', password_type='str') ... FAIL
+  test_invalid_credentials_share_one_message_and_do_not_create_session (users.tests.test_login.LoginTests.test_invalid_credentials_share_one_message_and_do_not_create_session) (email_type='int', password_type='bool') ... FAIL
+test_invalid_json_and_non_object_are_bad_request (users.tests.test_login.LoginTests.test_invalid_json_and_non_object_are_bad_request) ...
+  test_invalid_json_and_non_object_are_bad_request (users.tests.test_login.LoginTests.test_invalid_json_and_non_object_are_bad_request) (body=b'{') ... FAIL
+  test_invalid_json_and_non_object_are_bad_request (users.tests.test_login.LoginTests.test_invalid_json_and_non_object_are_bad_request) (body=b'[]') ... FAIL
+  test_invalid_json_and_non_object_are_bad_request (users.tests.test_login.LoginTests.test_invalid_json_and_non_object_are_bad_request) (body=b'\xff') ... FAIL
+test_login_rotates_csrf (users.tests.test_login.LoginTests.test_login_rotates_csrf) ... FAIL
+test_trips_redirect_without_session_or_with_invalid_session (users.tests.test_login.LoginTests.test_trips_redirect_without_session_or_with_invalid_session) ... FAIL
+test_actor_is_taken_from_authenticated_request (users.tests.test_login.AccessTests.test_actor_is_taken_from_authenticated_request) ... ERROR
+test_future_trip_query_uses_the_actor_and_record_id_together (users.tests.test_login.AccessTests.test_future_trip_query_uses_the_actor_and_record_id_together) ... ERROR
+
+======================================================================
+ERROR: test_actor_is_taken_from_authenticated_request (users.tests.test_login.AccessTests.test_actor_is_taken_from_authenticated_request)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 115, in test_actor_is_taken_from_authenticated_request
+    self.assertEqual(require_actor(request), self.actor_id)
+                     ~~~~~~~~~~~~~^^^^^^^^^
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\access.py", line 6, in require_actor
+    raise NotImplementedError("Actor lookup")
+NotImplementedError: Actor lookup
+
+======================================================================
+ERROR: test_future_trip_query_uses_the_actor_and_record_id_together (users.tests.test_login.AccessTests.test_future_trip_query_uses_the_actor_and_record_id_together)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 123, in test_future_trip_query_uses_the_actor_and_record_id_together
+    scoped_query = owned_trip_queryset(queryset, self.actor_id, self.trip_id)
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\access.py", line 10, in owned_trip_queryset
+    raise NotImplementedError("Owner-scoped lookup")
+NotImplementedError: Owner-scoped lookup
+
+======================================================================
+FAIL: test_correct_password_opens_the_protected_page_using_server_session (users.tests.test_login.LoginTests.test_correct_password_opens_the_protected_page_using_server_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 38, in test_correct_password_opens_the_protected_page_using_server_session
+    self.assertEqual(response.status_code, 200)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 200
+
+======================================================================
+FAIL: test_invalid_credentials_share_one_message_and_do_not_create_session (users.tests.test_login.LoginTests.test_invalid_credentials_share_one_message_and_do_not_create_session) (email_type='str', password_type='str')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 72, in test_invalid_credentials_share_one_message_and_do_not_create_session
+    self.assertEqual(response.status_code, 401)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 401
+
+======================================================================
+FAIL: test_invalid_credentials_share_one_message_and_do_not_create_session (users.tests.test_login.LoginTests.test_invalid_credentials_share_one_message_and_do_not_create_session) (email_type='str', password_type='str')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 72, in test_invalid_credentials_share_one_message_and_do_not_create_session
+    self.assertEqual(response.status_code, 401)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 401
+
+======================================================================
+FAIL: test_invalid_credentials_share_one_message_and_do_not_create_session (users.tests.test_login.LoginTests.test_invalid_credentials_share_one_message_and_do_not_create_session) (email_type='str', password_type='str')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 72, in test_invalid_credentials_share_one_message_and_do_not_create_session
+    self.assertEqual(response.status_code, 401)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 401
+
+======================================================================
+FAIL: test_invalid_credentials_share_one_message_and_do_not_create_session (users.tests.test_login.LoginTests.test_invalid_credentials_share_one_message_and_do_not_create_session) (email_type='int', password_type='bool')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 72, in test_invalid_credentials_share_one_message_and_do_not_create_session
+    self.assertEqual(response.status_code, 401)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 401
+
+======================================================================
+FAIL: test_invalid_json_and_non_object_are_bad_request (users.tests.test_login.LoginTests.test_invalid_json_and_non_object_are_bad_request) (body=b'{')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 93, in test_invalid_json_and_non_object_are_bad_request
+    self.assertEqual(response.status_code, 400)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 400
+
+======================================================================
+FAIL: test_invalid_json_and_non_object_are_bad_request (users.tests.test_login.LoginTests.test_invalid_json_and_non_object_are_bad_request) (body=b'[]')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 93, in test_invalid_json_and_non_object_are_bad_request
+    self.assertEqual(response.status_code, 400)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 400
+
+======================================================================
+FAIL: test_invalid_json_and_non_object_are_bad_request (users.tests.test_login.LoginTests.test_invalid_json_and_non_object_are_bad_request) (body=b'\xff')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 93, in test_invalid_json_and_non_object_are_bad_request
+    self.assertEqual(response.status_code, 400)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 400
+
+======================================================================
+FAIL: test_login_rotates_csrf (users.tests.test_login.LoginTests.test_login_rotates_csrf)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 54, in test_login_rotates_csrf
+    self.assertEqual(response.status_code, 200)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 200
+
+======================================================================
+FAIL: test_trips_redirect_without_session_or_with_invalid_session (users.tests.test_login.LoginTests.test_trips_redirect_without_session_or_with_invalid_session)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\FIIT\Ai-coding\aidev-hereexe\app\users\tests\test_login.py", line 77, in test_trips_redirect_without_session_or_with_invalid_session
+    self.assertRedirects(self.client.get("/"), "/login/", fetch_redirect_response=False)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 501 != 302 : Response didn't redirect as expected: Response code was 501 (expected 302)
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.967s
+
+FAILED (failures=10, errors=2)
+Destroying test database for alias 'default' ('test_lets_go')...
+
+  Applying users.0001_initial... OK
+System check identified no issues (0 silenced).
+Exit code: 1

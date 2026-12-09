@@ -1,0 +1,9 @@
+В5. HTTP API на http://localhost:8000, PostgreSQL 17.12
+POST /api/v1/auth/register: 201 f7efff33-4a5b-401e-a843-39b31881b180
+Остановлен процесс Django 26176
+docker compose -p lets-go-lab9 restart db: успешно
+docker compose -p lets-go-lab9 up -d --wait db: healthy, тот же именованный том
+Запущен новый процесс Django 5392
+POST /api/v1/auth/login: 200 f7efff33-4a5b-401e-a843-39b31881b180
+UUID аккаунта совпал после обоих перезапусков
+Exit code: 0

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Мои поездки · Let's Go{% endblock %}
+{% block head %}
+    <link rel="stylesheet" href="{% static 'users/access.css' %}">
+    <script type="module" src="{% static 'users/access.js' %}"></script>
+{% endblock %}
+{% block content %}
+    <header class="site-header">
+        {% include "users/brand.html" %}
+        <form class="logout-form" action="{% url 'logout' %}" method="post" data-auth-form
+              data-success="{% url 'login-page' %}" data-pending="Выходим…"
+              data-failure="Не удалось выйти. Повторите попытку">
+            {% csrf_token %}
+            <p class="form-error" data-form-error role="alert" hidden></p>
+            <button class="logout-button" type="submit">Выйти</button>
+        </form>
+    </header>
+    <main class="trips-main">
+        <h1>Мои поездки</h1>
+        <section class="panel empty-trips">
+            <h2>Пока нет поездок</h2>
+        </section>
+    </main>
+{% endblock %}

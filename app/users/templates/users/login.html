@@ -1,0 +1,9 @@
+{% extends "users/auth_form.html" %}
+{% block form_title %}Вход{% endblock %}
+{% block heading %}Вход{% endblock %}
+{% block form_attributes %}
+                action="{% url 'login' %}" data-success="{% url 'trips-page' %}" data-pending="Входим…"
+                data-failure="Не удалось войти. Повторите попытку"
+{% endblock %}
+{% block submit_label %}Войти{% endblock %}
+{% block alternate_link %}<a class="alternate" href="{% url 'register-page' %}">Нет аккаунта? Зарегистрироваться</a>{% endblock %}
