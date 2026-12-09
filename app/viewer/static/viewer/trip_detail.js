@@ -1,3 +1,5 @@
+import { generateIdempotencyKey, getCsrfToken } from "../../static/saving/form.js";
+
 const root = document.getElementById("trip-detail-root");
 if (root) {
     const tripId = root.dataset.tripId;
@@ -16,6 +18,111 @@ if (root) {
         return `${neg ? "−" : ""}${grouped},${frac}\u00a0₽`;
     }
 
+    function formatDateRu(isoDate) {
+        const [y, m, d] = isoDate.split("-");
+        return `${d}.${m}.${y}`;
+    }
+
+    async function sendAction(url, method, payload = null) {
+        const key = generateIdempotencyKey();
+        const resp = await fetch(url, {
+            method,
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": getCsrfToken(),
+                "Idempotency-Key": key,
+            },
+            body: payload === null ? "" : JSON.stringify(payload),
+        });
+        if (resp.ok) {
+            await loadDetail();
+        }
+    }
+
+    function renderPlaces(places) {
+        const container = document.getElementById("places-list");
+        container.textContent = "";
+        if (!places || places.length === 0) {
+            const p = document.createElement("p");
+            p.textContent = "Мест пока нет";
+            container.appendChild(p);
+            return;
+        }
+        places.forEach((place, idx) => {
+            const card = document.createElement("article");
+            card.className = "trip-card";
+
+            const title = document.createElement("h3");
+            title.textContent = place.title;
+
+            const v = place.visit;
+            const userDate = v.userStartDate !== place.date ? `${formatDateRu(v.userStartDate)} ` : "";
+            const userEnd = v.userEndTime ? `–${v.userEndTime}` : "";
+            const localEnd = place.endTime ? `–${place.endTime}` : "";
+            const timeP = document.createElement("p");
+            timeP.textContent = `${formatDateRu(place.date)} · ${userDate}${v.userStartTime}${userEnd} (${place.startTime}${localEnd}, ${place.timeZone})`;
+
+            card.append(title, timeP);
+
+            if (place.description) {
+                const desc = document.createElement("p");
+                desc.textContent = place.description;
+                card.appendChild(desc);
+            }
+
+            for (const w of place.warnings || []) {
+                const warn = document.createElement("p");
+                warn.className = "form-banner";
+                warn.textContent =
+                    w.code === "outside_period"
+                        ? "Место выходит за даты поездки"
+                        : `Посещение пересекается с местом «${w.placeTitle}»`;
+                card.appendChild(warn);
+            }
+
+            const actions = document.createElement("div");
+            actions.className = "trip-card__actions";
+
+            const upBtn = document.createElement("button");
+            upBtn.type = "button";
+            upBtn.className = "secondary-button";
+            upBtn.textContent = "Выше";
+            upBtn.disabled = idx === 0;
+            upBtn.addEventListener("click", () =>
+                sendAction(`/api/v1/trips/${tripId}/places/${place.id}/move`, "POST", { direction: "up" })
+            );
+
+            const downBtn = document.createElement("button");
+            downBtn.type = "button";
+            downBtn.className = "secondary-button";
+            downBtn.textContent = "Ниже";
+            downBtn.disabled = idx === places.length - 1;
+            downBtn.addEventListener("click", () =>
+                sendAction(`/api/v1/trips/${tripId}/places/${place.id}/move`, "POST", { direction: "down" })
+            );
+
+            const editA = document.createElement("a");
+            editA.className = "secondary-button";
+            editA.href = `/trips/${tripId}/places/${place.id}/edit/`;
+            editA.textContent = "Редактировать";
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "secondary-button";
+            delBtn.textContent = "Удалить";
+            delBtn.addEventListener("click", () => {
+                if (window.confirm(`Удалить место «${place.title}»?`)) {
+                    sendAction(`/api/v1/trips/${tripId}/places/${place.id}`, "DELETE");
+                }
+            });
+
+            actions.append(upBtn, downBtn, editA, delBtn);
+            card.appendChild(actions);
+            container.appendChild(card);
+        });
+    }
+
     async function loadDetail() {
         const resp = await fetch(`/api/v1/trips/${tripId}?viewerTz=${encodeURIComponent(viewerTz)}`, {
             credentials: "same-origin",
@@ -28,6 +135,7 @@ if (root) {
         document.getElementById("spent-value").textContent = formatRubles(detail.spentKop);
         document.getElementById("remaining-value").textContent =
             detail.remainingKop === null ? "—" : formatRubles(detail.remainingKop);
+        renderPlaces(detail.places);
     }
 
     loadDetail();

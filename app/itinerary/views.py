@@ -14,7 +14,16 @@ from config.api import (
     parse_viewer_tz,
     protected_endpoint,
 )
-from itinerary.services import PlaceValidationError, create_place, preview_place
+from itinerary.models import Place
+from itinerary.services import (
+    PlaceNotFound,
+    PlaceValidationError,
+    create_place,
+    delete_place,
+    move_place,
+    preview_place,
+    update_place,
+)
 from itinerary.timezone_utils import TimeAmbiguousError, TimeGapError
 from trips.models import Trip
 from users.access import AuthenticationRequired, TripNotFound, require_actor, require_owned_trip
@@ -107,22 +116,141 @@ def place_preview_api(request, actor_id, trip_id):
         return api_error(404, "trip_not_found", "Поездка не найдена")
     except (PlaceValidationError, TimeGapError, TimeAmbiguousError) as exc:
         return _handle_time_or_validation_error(exc)
+    return JsonResponse(result, status=200)
 
 
 @require_GET
 @never_cache
 def place_edit_page(request, trip_id, place_id):
-    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+    try:
+        actor_id = require_actor(request)
+    except AuthenticationRequired:
+        return redirect("login-page")
+
+    parsed_trip = _parse_uuid(trip_id)
+    parsed_place = _parse_uuid(place_id)
+    if parsed_trip is None or parsed_place is None:
+        raise Http404("Место не найдено")
+
+    try:
+        require_owned_trip(actor_id, parsed_trip)
+    except TripNotFound as exc:
+        raise Http404("Поездка не найдена") from exc
+
+    place = Place.objects.filter(pk=parsed_place, trip_id=parsed_trip).first()
+    if place is None:
+        raise Http404("Место не найдено")
+
+    trip = Trip.objects.get(pk=parsed_trip)
+    timezones = sorted(tz for tz in available_timezones() if "/" in tz and not tz.startswith("Etc/"))
+    return render(
+        request,
+        "itinerary/place_form.html",
+        {
+            "page_title": "Редактировать место",
+            "mode": "edit",
+            "trip": trip,
+            "place": place,
+            "timezones": timezones,
+            "default_tz": place.timezone,
+            "cancel_url": f"/trips/{trip.pk}/",
+            "submit_url": f"/api/v1/trips/{trip.pk}/places/{place.pk}",
+            "submit_method": "PATCH",
+            "preview_url": f"/api/v1/trips/{trip.pk}/places/preview",
+        },
+    )
 
 
 @protected_endpoint(["PATCH", "DELETE"])
 def place_item_api(request, actor_id, trip_id, place_id):
-    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+    parsed_trip = _parse_uuid(trip_id)
+    if parsed_trip is None:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    parsed_place = _parse_uuid(place_id)
+    if parsed_place is None:
+        return api_error(404, "place_not_found", "Место не найдено")
+
+    if request.method == "DELETE":
+        try:
+            return execute_idempotent_write(
+                request,
+                actor_id,
+                lambda: (200, delete_place(actor_id, parsed_trip, parsed_place)),
+            )
+        except TripNotFound:
+            return api_error(404, "trip_not_found", "Поездка не найдена")
+        except PlaceNotFound:
+            return api_error(404, "place_not_found", "Место не найдено")
+
+    data = json_object(request)
+    if data is None:
+        return bad_request()
+
+    try:
+        return execute_idempotent_write(
+            request,
+            actor_id,
+            lambda: (200, update_place(actor_id, parsed_trip, parsed_place, data)),
+        )
+    except TripNotFound:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    except PlaceNotFound:
+        return api_error(404, "place_not_found", "Место не найдено")
+    except (PlaceValidationError, TimeGapError, TimeAmbiguousError) as exc:
+        return _handle_time_or_validation_error(exc)
 
 
 @protected_endpoint(["POST"])
 def place_move_api(request, actor_id, trip_id, place_id):
-    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+    parsed_trip = _parse_uuid(trip_id)
+    if parsed_trip is None:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    parsed_place = _parse_uuid(place_id)
+    if parsed_place is None:
+        return api_error(404, "place_not_found", "Место не найдено")
+
+    data = json_object(request)
+    if data is None:
+        return bad_request()
+
+    direction = data.get("direction")
+    if not isinstance(direction, str):
+        return api_error(422, "validation", "Проверьте заполнение полей", fields={"direction": "Укажите направление up или down"})
+
+    try:
+        return execute_idempotent_write(
+            request,
+            actor_id,
+            lambda: (200, move_place(actor_id, parsed_trip, parsed_place, direction)),
+        )
+    except TripNotFound:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    except PlaceNotFound:
+        return api_error(404, "place_not_found", "Место не найдено")
+    except PlaceValidationError as exc:
+        return api_error(422, "validation", "Проверьте заполнение полей", fields=exc.fields)
+
+
+@protected_endpoint(["POST"])
+def places_collection_api(request, actor_id, trip_id):
+    parsed_trip = _parse_uuid(trip_id)
+    if parsed_trip is None:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+
+    data = json_object(request)
+    if data is None:
+        return bad_request()
+
+    try:
+        return execute_idempotent_write(
+            request,
+            actor_id,
+            lambda: (201, create_place(actor_id, parsed_trip, data)),
+        )
+    except TripNotFound:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    except (PlaceValidationError, TimeGapError, TimeAmbiguousError) as exc:
+        return _handle_time_or_validation_error(exc)
     return JsonResponse(result, status=200)
 
 
@@ -151,14 +279,132 @@ def places_collection_api(request, actor_id, trip_id):
 @require_GET
 @never_cache
 def place_edit_page(request, trip_id, place_id):
-    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+    try:
+        actor_id = require_actor(request)
+    except AuthenticationRequired:
+        return redirect("login-page")
+
+    parsed_trip = _parse_uuid(trip_id)
+    parsed_place = _parse_uuid(place_id)
+    if parsed_trip is None or parsed_place is None:
+        raise Http404("Место не найдено")
+
+    try:
+        require_owned_trip(actor_id, parsed_trip)
+    except TripNotFound as exc:
+        raise Http404("Поездка не найдена") from exc
+
+    place = Place.objects.filter(pk=parsed_place, trip_id=parsed_trip).first()
+    if place is None:
+        raise Http404("Место не найдено")
+
+    trip = Trip.objects.get(pk=parsed_trip)
+    timezones = sorted(tz for tz in available_timezones() if "/" in tz and not tz.startswith("Etc/"))
+    return render(
+        request,
+        "itinerary/place_form.html",
+        {
+            "page_title": "Редактировать место",
+            "mode": "edit",
+            "trip": trip,
+            "place": place,
+            "timezones": timezones,
+            "default_tz": place.timezone,
+            "cancel_url": f"/trips/{trip.pk}/",
+            "submit_url": f"/api/v1/trips/{trip.pk}/places/{place.pk}",
+            "submit_method": "PATCH",
+            "preview_url": f"/api/v1/trips/{trip.pk}/places/preview",
+        },
+    )
 
 
 @protected_endpoint(["PATCH", "DELETE"])
 def place_item_api(request, actor_id, trip_id, place_id):
-    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+    parsed_trip = _parse_uuid(trip_id)
+    if parsed_trip is None:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    parsed_place = _parse_uuid(place_id)
+    if parsed_place is None:
+        return api_error(404, "place_not_found", "Место не найдено")
+
+    if request.method == "DELETE":
+        try:
+            return execute_idempotent_write(
+                request,
+                actor_id,
+                lambda: (200, delete_place(actor_id, parsed_trip, parsed_place)),
+            )
+        except TripNotFound:
+            return api_error(404, "trip_not_found", "Поездка не найдена")
+        except PlaceNotFound:
+            return api_error(404, "place_not_found", "Место не найдено")
+
+    data = json_object(request)
+    if data is None:
+        return bad_request()
+
+    try:
+        return execute_idempotent_write(
+            request,
+            actor_id,
+            lambda: (200, update_place(actor_id, parsed_trip, parsed_place, data)),
+        )
+    except TripNotFound:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    except PlaceNotFound:
+        return api_error(404, "place_not_found", "Место не найдено")
+    except (PlaceValidationError, TimeGapError, TimeAmbiguousError) as exc:
+        return _handle_time_or_validation_error(exc)
 
 
 @protected_endpoint(["POST"])
 def place_move_api(request, actor_id, trip_id, place_id):
-    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+    parsed_trip = _parse_uuid(trip_id)
+    if parsed_trip is None:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    parsed_place = _parse_uuid(place_id)
+    if parsed_place is None:
+        return api_error(404, "place_not_found", "Место не найдено")
+
+    data = json_object(request)
+    if data is None:
+        return bad_request()
+
+    direction = data.get("direction")
+    if not isinstance(direction, str):
+        return api_error(422, "validation", "Проверьте заполнение полей", fields={"direction": "Укажите направление up или down"})
+
+    try:
+        return execute_idempotent_write(
+            request,
+            actor_id,
+            lambda: (200, move_place(actor_id, parsed_trip, parsed_place, direction)),
+        )
+    except TripNotFound:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    except PlaceNotFound:
+        return api_error(404, "place_not_found", "Место не найдено")
+    except PlaceValidationError as exc:
+        return api_error(422, "validation", "Проверьте заполнение полей", fields=exc.fields)
+
+
+@protected_endpoint(["POST"])
+def places_collection_api(request, actor_id, trip_id):
+    parsed_trip = _parse_uuid(trip_id)
+    if parsed_trip is None:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+
+    data = json_object(request)
+    if data is None:
+        return bad_request()
+
+    try:
+        return execute_idempotent_write(
+            request,
+            actor_id,
+            lambda: (201, create_place(actor_id, parsed_trip, data)),
+        )
+    except TripNotFound:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    except (PlaceValidationError, TimeGapError, TimeAmbiguousError) as exc:
+        return _handle_time_or_validation_error(exc)

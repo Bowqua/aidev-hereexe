@@ -11,7 +11,12 @@ from itinerary.timezone_utils import (
     build_visit_view,
     resolve_local_datetime,
 )
+from trips.models import Trip
 from users.access import require_owned_trip
+
+
+class PlaceNotFound(Exception):
+    pass
 
 
 class PlaceValidationError(Exception):
@@ -294,3 +299,63 @@ def create_place(actor_id: UUID, trip_id: UUID, payload: dict) -> UUID:
         **cleaned,
     )
     return place.pk
+
+
+def update_place(actor_id: UUID, trip_id: UUID, place_id: UUID, payload: dict) -> UUID:
+    ref = require_owned_trip(actor_id, trip_id, for_write=True)
+    place = Place.objects.filter(pk=place_id, trip_id=ref.id).first()
+    if place is None:
+        raise PlaceNotFound
+    cleaned = validate_place_input(payload)
+    for field, value in cleaned.items():
+        setattr(place, field, value)
+    place.save()
+    return place.pk
+
+
+def delete_place(actor_id: UUID, trip_id: UUID, place_id: UUID) -> UUID:
+    ref = require_owned_trip(actor_id, trip_id, for_write=True)
+    place = Place.objects.filter(pk=place_id, trip_id=ref.id).first()
+    if place is None:
+        raise PlaceNotFound
+    deleted_id = place.pk
+    place.delete()
+    return deleted_id
+
+
+def move_place(actor_id: UUID, trip_id: UUID, place_id: UUID, direction: str) -> UUID:
+    if direction not in ("up", "down"):
+        raise PlaceValidationError({"direction": "Укажите направление up или down"})
+
+    ref = require_owned_trip(actor_id, trip_id, for_write=True)
+    places = list(Place.objects.select_for_update().filter(trip_id=ref.id))
+    if ref.manual_order:
+        places.sort(
+            key=lambda p: (
+                p.position is None,
+                p.position or 0,
+                p.start_at_utc,
+                p.title.casefold(),
+                str(p.pk),
+            )
+        )
+    else:
+        places.sort(key=lambda p: (p.start_at_utc, p.title.casefold(), str(p.pk)))
+
+    idx = next((i for i, p in enumerate(places) if p.pk == place_id), None)
+    if idx is None:
+        raise PlaceNotFound
+
+    target_idx = idx - 1 if direction == "up" else idx + 1
+    if 0 <= target_idx < len(places):
+        places[idx], places[target_idx] = places[target_idx], places[idx]
+
+    if not ref.manual_order:
+        Trip.objects.filter(pk=ref.id).update(manual_order=True)
+
+    # Clear positions first to avoid partial unique constraint conflicts during swap
+    Place.objects.filter(trip_id=ref.id).update(position=None)
+    for pos, p in enumerate(places, start=1):
+        p.position = pos
+        p.save(update_fields=["position"])
+    return place_id
