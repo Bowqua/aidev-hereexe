@@ -83,3 +83,33 @@ def trip_budget_api(request, actor_id, trip_id):
         return api_error(404, "trip_not_found", "Поездка не найдена")
     except TripValidationError as exc:
         return api_error(422, "validation", "Проверьте заполнение полей", fields=exc.fields)
+
+
+@require_GET
+@never_cache
+def expense_create_page(request, trip_id):
+    from django.http import JsonResponse
+
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+
+
+@require_GET
+@never_cache
+def expense_edit_page(request, trip_id, expense_id):
+    from django.http import JsonResponse
+
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+
+
+@protected_endpoint(["POST"])
+def expenses_collection_api(request, actor_id, trip_id):
+    from django.http import JsonResponse
+
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+
+
+@protected_endpoint(["PATCH", "DELETE"])
+def expense_item_api(request, actor_id, trip_id, expense_id):
+    from django.http import JsonResponse
+
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
