@@ -33,6 +33,28 @@ def trip_create_page(request):
     )
 
 
+@require_GET
+@never_cache
+def trip_edit_page(request, trip_id):
+    from django.http import JsonResponse
+
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+
+
+@protected_endpoint(["GET"])
+def trip_period_warnings(request, actor_id, trip_id):
+    from django.http import JsonResponse
+
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+
+
+@protected_endpoint(["PATCH", "DELETE"])
+def trip_item_api(request, actor_id, trip_id):
+    from django.http import JsonResponse
+
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+
+
 @protected_endpoint(["GET", "POST"])
 def trips_collection(request, actor_id):
     if request.method == "GET":

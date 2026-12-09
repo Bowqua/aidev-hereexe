@@ -29,8 +29,13 @@ def handle_trips_list(request, actor_id):
     return JsonResponse({"trips": list_trips(actor_id, viewer_tz)}, status=200)
 
 
-@protected_endpoint(["GET"])
+@protected_endpoint(["GET", "PATCH", "DELETE"])
 def trip_detail_api(request, actor_id, trip_id):
+    if request.method in ("PATCH", "DELETE"):
+        from trips.views import trip_item_api
+
+        return trip_item_api(request)
+
     parsed_id = _parse_trip_uuid(trip_id)
     if parsed_id is None:
         return _trip_not_found()
