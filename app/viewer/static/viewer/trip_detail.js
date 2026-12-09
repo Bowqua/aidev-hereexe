@@ -23,20 +23,39 @@ if (root) {
         return `${d}.${m}.${y}`;
     }
 
+    const detailStatus = document.getElementById("detail-status");
+
+    function showStatusError(msg) {
+        if (detailStatus) {
+            detailStatus.hidden = false;
+            detailStatus.textContent = msg;
+        }
+    }
+
     async function sendAction(url, method, payload = null) {
+        if (detailStatus) {
+            detailStatus.hidden = true;
+            detailStatus.textContent = "";
+        }
         const key = generateIdempotencyKey();
-        const resp = await fetch(url, {
-            method,
-            credentials: "same-origin",
-            headers: {
-                "Content-Type": "application/json",
-                "X-CSRFToken": getCsrfToken(),
-                "Idempotency-Key": key,
-            },
-            body: payload === null ? "" : JSON.stringify(payload),
-        });
-        if (resp.ok) {
-            await loadDetail();
+        try {
+            const resp = await fetch(url, {
+                method,
+                credentials: "same-origin",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": getCsrfToken(),
+                    "Idempotency-Key": key,
+                },
+                body: payload === null ? "" : JSON.stringify(payload),
+            });
+            if (resp.ok) {
+                await loadDetail();
+            } else {
+                showStatusError("Не удалось выполнить действие. Повторите попытку.");
+            }
+        } catch {
+            showStatusError("Результат сохранения неизвестен. Повторите запрос.");
         }
     }
 
@@ -184,8 +203,7 @@ if (root) {
         const detail = await resp.json();
         document.getElementById("budget-value").textContent = formatRubles(detail.budgetKop);
         document.getElementById("spent-value").textContent = formatRubles(detail.spentKop);
-        document.getElementById("remaining-value").textContent =
-            detail.remainingKop === null ? "—" : formatRubles(detail.remainingKop);
+        document.getElementById("remaining-value").textContent = formatRubles(detail.remainingKop);
         const overBanner = document.getElementById("overbudget-warning");
         if (detail.overKop && detail.overKop !== "0") {
             overBanner.hidden = false;
@@ -205,16 +223,22 @@ if (root) {
             if (!window.confirm(`Удалить поездку «${title}» и все её места и расходы?`)) {
                 return;
             }
-            const resp = await fetch(`/api/v1/trips/${tripId}`, {
-                method: "DELETE",
-                credentials: "same-origin",
-                headers: {
-                    "X-CSRFToken": getCsrfToken(),
-                    "Idempotency-Key": generateIdempotencyKey(),
-                },
-            });
-            if (resp.ok) {
-                window.location.assign("/trips/");
+            try {
+                const resp = await fetch(`/api/v1/trips/${tripId}`, {
+                    method: "DELETE",
+                    credentials: "same-origin",
+                    headers: {
+                        "X-CSRFToken": getCsrfToken(),
+                        "Idempotency-Key": generateIdempotencyKey(),
+                    },
+                });
+                if (resp.ok) {
+                    window.location.assign("/trips/");
+                } else {
+                    showStatusError("Не удалось удалить поездку. Повторите попытку.");
+                }
+            } catch {
+                showStatusError("Результат удаления неизвестен. Повторите запрос.");
             }
         });
     }

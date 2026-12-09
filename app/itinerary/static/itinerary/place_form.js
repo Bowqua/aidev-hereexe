@@ -125,6 +125,39 @@ if (form) {
             if (err.code === "time_ambiguous" && err.options) {
                 statusBanner.hidden = false;
                 statusBanner.textContent = err.message;
+                const renderOptions = (containerId, options, onSelect) => {
+                    const container = document.getElementById(containerId);
+                    if (!container || !Array.isArray(options)) {
+                        return;
+                    }
+                    container.textContent = "";
+                    container.hidden = false;
+                    for (const opt of options) {
+                        const btn = document.createElement("button");
+                        btn.type = "button";
+                        btn.className = "secondary-button";
+                        const sign = opt.offsetMinutes >= 0 ? "+" : "";
+                        btn.textContent = opt.userTime
+                            ? `${opt.userDate} ${opt.userTime} (UTC${sign}${opt.offsetMinutes / 60})`
+                            : `UTC${sign}${opt.offsetMinutes / 60}`;
+                        btn.addEventListener("click", () => {
+                            onSelect(opt.offsetMinutes);
+                            lastPayloadJson = "";
+                            refreshPreview();
+                        });
+                        container.appendChild(btn);
+                    }
+                };
+                if (err.options.startOffsetMinutes) {
+                    renderOptions("start-offset-options", err.options.startOffsetMinutes, (val) => {
+                        chosenStartOffset = val;
+                    });
+                }
+                if (err.options.endOffsetMinutes) {
+                    renderOptions("end-offset-options", err.options.endOffsetMinutes, (val) => {
+                        chosenEndOffset = val;
+                    });
+                }
             }
             return;
         }

@@ -162,9 +162,9 @@ def _intervals_overlap(s1, e1, s2, e2) -> bool:
     if e1 is None and e2 is None:
         return s1 == s2
     if e1 is None:
-        return s2 <= s1 < e2
+        return s2 < s1 < e2
     if e2 is None:
-        return s1 <= s2 < e1
+        return s1 < s2 < e1
     return s1 < e2 and s2 < e1
 
 
@@ -264,6 +264,8 @@ def preview_place(
     place_id: UUID | None = None,
 ) -> dict:
     ref = require_owned_trip(actor_id, trip_id)
+    if place_id is not None and not Place.objects.filter(pk=place_id, trip_id=ref.id).exists():
+        raise PlaceNotFound
     cleaned = validate_place_input(payload, viewer_tz=viewer_tz)
     existing = list(Place.objects.filter(trip_id=ref.id))
     warnings = compute_place_warnings(

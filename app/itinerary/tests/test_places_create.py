@@ -191,6 +191,41 @@ class PlaceCreateAndTimezoneTests(TestCase):
         self.assertEqual(r_adj.status_code, 200)
         self.assertEqual(r_adj.json()["warnings"], [])
 
+        # Point at 10:00 (left boundary of 10:00-12:00) does NOT overlap (ФТ-30)
+        r_point_boundary = client.post(
+            f"/api/v1/trips/{self.trip.pk}/places/preview?viewerTz=Europe/Moscow",
+            data=json.dumps(
+                {
+                    "title": "Встреча у входа",
+                    "date": "2026-12-10",
+                    "startTime": "10:00",
+                    "timeZone": "Europe/London",
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+        self.assertEqual(r_point_boundary.status_code, 200)
+        self.assertEqual(r_point_boundary.json()["warnings"], [])
+
+        # Unknown placeId in preview returns 404 place_not_found
+        r_missing_place = client.post(
+            f"/api/v1/trips/{self.trip.pk}/places/preview?viewerTz=Europe/Moscow",
+            data=json.dumps(
+                {
+                    "placeId": str(uuid.uuid4()),
+                    "title": "Обед",
+                    "date": "2026-12-10",
+                    "startTime": "12:00",
+                    "timeZone": "Europe/London",
+                }
+            ),
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=csrf,
+        )
+        self.assertEqual(r_missing_place.status_code, 404)
+        self.assertEqual(r_missing_place.json()["error"]["code"], "place_not_found")
+
         # 11:00-13:00 on 2026-12-10 overlaps; 2026-12-20 is outside_period
         r_warn = client.post(
             f"/api/v1/trips/{self.trip.pk}/places/preview?viewerTz=Europe/Moscow",

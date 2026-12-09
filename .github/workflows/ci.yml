@@ -40,4 +40,4 @@ jobs:
       - run: python app/manage.py check
       - run: python app/manage.py makemigrations --check --dry-run
       - run: python app/manage.py migrate --noinput
-      - run: python app/manage.py test config users -v 2
+      - run: python app/manage.py test config users saving trips itinerary finance viewer -v 2
