@@ -117,6 +117,12 @@ def update_trip(actor_id: UUID, trip_id: UUID, payload: dict) -> UUID:
     return trip.pk
 
 
+def delete_trip(actor_id: UUID, trip_id: UUID) -> UUID:
+    ref = require_owned_trip(actor_id, trip_id, for_write=True)
+    Trip.objects.filter(pk=ref.id).delete()
+    return ref.id
+
+
 def get_period_warnings(
     actor_id: UUID,
     trip_id: UUID,

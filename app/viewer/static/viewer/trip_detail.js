@@ -198,5 +198,26 @@ if (root) {
         renderExpenses(detail.expenses);
     }
 
+    const deleteTripBtn = document.getElementById("delete-trip-btn");
+    if (deleteTripBtn) {
+        deleteTripBtn.addEventListener("click", async () => {
+            const title = document.getElementById("trip-title")?.textContent || "";
+            if (!window.confirm(`Удалить поездку «${title}» и все её места и расходы?`)) {
+                return;
+            }
+            const resp = await fetch(`/api/v1/trips/${tripId}`, {
+                method: "DELETE",
+                credentials: "same-origin",
+                headers: {
+                    "X-CSRFToken": getCsrfToken(),
+                    "Idempotency-Key": generateIdempotencyKey(),
+                },
+            });
+            if (resp.ok) {
+                window.location.assign("/trips/");
+            }
+        });
+    }
+
     loadDetail();
 }

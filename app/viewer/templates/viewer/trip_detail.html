@@ -9,6 +9,7 @@
 
 {% block content %}
 <main class="auth-shell" id="trip-detail-root" data-trip-id="{{ trip.pk }}">
+    {% csrf_token %}
     <section class="auth-card auth-card--wide">
         {% include "users/brand.html" %}
         <p><a href="/trips/">К моим поездкам</a></p>

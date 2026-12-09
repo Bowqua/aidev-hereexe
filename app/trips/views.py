@@ -16,6 +16,7 @@ from trips.models import Trip
 from trips.services import (
     TripValidationError,
     create_trip,
+    delete_trip,
     get_period_warnings,
     update_trip,
 )
@@ -116,10 +117,14 @@ def trip_item_api(request, actor_id, trip_id):
         return api_error(404, "trip_not_found", "Поездка не найдена")
 
     if request.method == "DELETE":
-        return JsonResponse(
-            {"error": {"code": "not_implemented", "message": "Not implemented"}},
-            status=501,
-        )
+        try:
+            return execute_idempotent_write(
+                request,
+                actor_id,
+                lambda: (200, delete_trip(actor_id, parsed_id)),
+            )
+        except TripNotFound:
+            return api_error(404, "trip_not_found", "Поездка не найдена")
 
     data = json_object(request)
     if data is None:
