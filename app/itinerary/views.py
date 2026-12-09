@@ -107,6 +107,22 @@ def place_preview_api(request, actor_id, trip_id):
         return api_error(404, "trip_not_found", "Поездка не найдена")
     except (PlaceValidationError, TimeGapError, TimeAmbiguousError) as exc:
         return _handle_time_or_validation_error(exc)
+
+
+@require_GET
+@never_cache
+def place_edit_page(request, trip_id, place_id):
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+
+
+@protected_endpoint(["PATCH", "DELETE"])
+def place_item_api(request, actor_id, trip_id, place_id):
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+
+
+@protected_endpoint(["POST"])
+def place_move_api(request, actor_id, trip_id, place_id):
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
     return JsonResponse(result, status=200)
 
 
@@ -130,3 +146,19 @@ def places_collection_api(request, actor_id, trip_id):
         return api_error(404, "trip_not_found", "Поездка не найдена")
     except (PlaceValidationError, TimeGapError, TimeAmbiguousError) as exc:
         return _handle_time_or_validation_error(exc)
+
+
+@require_GET
+@never_cache
+def place_edit_page(request, trip_id, place_id):
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+
+
+@protected_endpoint(["PATCH", "DELETE"])
+def place_item_api(request, actor_id, trip_id, place_id):
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
+
+
+@protected_endpoint(["POST"])
+def place_move_api(request, actor_id, trip_id, place_id):
+    return JsonResponse({"error": {"code": "not_implemented", "message": "Not implemented"}}, status=501)
