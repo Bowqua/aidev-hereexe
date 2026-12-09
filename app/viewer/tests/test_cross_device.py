@@ -1,8 +1,14 @@
+from io import StringIO
 import json
 import uuid
 
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import Client, TestCase
+
+from finance.models import Expense
+from itinerary.models import Place
+from trips.models import Trip
 
 User = get_user_model()
 
@@ -84,3 +90,15 @@ class CrossDeviceSyncTests(TestCase):
         self.assertEqual(len(body["expenses"]), 1)
         self.assertEqual(body["spentKop"], "4500000")
         self.assertEqual(body["remainingKop"], "5500000")
+
+    def test_seed_demo_command_is_idempotent_and_creates_london_fixture(self):
+        out = StringIO()
+        call_command("seed_demo", password="demo_pass_123", stdout=out)
+        call_command("seed_demo", password="demo_pass_123", stdout=out)
+
+        traveler = User.objects.get(email="traveler@example.com")
+        trip = Trip.objects.get(owner=traveler, title="Лондон")
+        self.assertEqual(trip.budget_kop, 10_000_000)
+        self.assertEqual(Place.objects.filter(trip=trip).count(), 3)
+        self.assertEqual(Expense.objects.filter(trip=trip).count(), 3)
+        self.assertTrue(User.objects.filter(email="other@example.com").exists())
