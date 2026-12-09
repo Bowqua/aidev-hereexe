@@ -2,6 +2,8 @@ from datetime import datetime
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
+from django.apps import apps
+
 from finance.budget import calculate_budget
 from trips.models import Trip
 from users.access import require_owned_trip
@@ -68,6 +70,11 @@ def trip_detail(actor_id: UUID, trip_id: UUID, viewer_tz: ZoneInfo) -> dict:
     today = datetime.now(viewer_tz).date()
     budget_kop = trip.budget_kop_int
     summary = calculate_budget(budget_kop, [])
+    places = []
+    if apps.is_installed("itinerary"):
+        from itinerary.services import ordered_places
+
+        places = ordered_places(ref, viewer_tz)
     return {
         "id": str(trip.pk),
         "title": trip.title,
@@ -79,6 +86,6 @@ def trip_detail(actor_id: UUID, trip_id: UUID, viewer_tz: ZoneInfo) -> dict:
         "remainingKop": _kop_str(summary.remaining_kop),
         "overKop": _kop_str(summary.over_kop),
         "description": trip.description,
-        "places": [],
+        "places": places,
         "expenses": [],
     }
