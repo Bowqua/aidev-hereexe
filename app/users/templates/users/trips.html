@@ -4,31 +4,101 @@
 {% block title %}Мои поездки — Let's Go{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'users/access.css' %}">
+<link rel="stylesheet" href="{% static 'users/access.css' %}?v=5">
 {% endblock %}
 
 {% block content %}
-<main class="auth-shell">
-    <section class="auth-card auth-card--wide">
-        <div class="trips-header">
-            <div>
-                {% include "users/brand.html" %}
-                <h1 class="auth-title">Мои поездки</h1>
-            </div>
-            <div class="trips-header__actions">
-                <a class="primary-button" href="/trips/new/">Создать поездку</a>
-                <form id="logout-form" data-logout-url="{% url 'logout' %}" novalidate>
-                    {% csrf_token %}
-                    <button class="secondary-button" id="logout-button" type="submit">Выйти</button>
-                </form>
+<div class="app-frame">
+    <header class="site-header">
+        <a class="brand-link" href="/trips/">{% include "users/brand.html" %}</a>
+
+        <nav class="pill-nav" aria-label="Основная навигация">
+            <a class="pill-nav__item pill-nav__item--active" href="/trips/" aria-current="page">Мои поездки</a>
+            <a class="pill-nav__item" href="/trips/new/">Новая поездка</a>
+        </nav>
+
+        <div class="header-tools">
+            <label class="header-search">
+                <span class="header-search__icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <circle cx="11" cy="11" r="7"/>
+                        <path d="m20 20-3.5-3.5"/>
+                    </svg>
+                </span>
+                <input class="header-search__input" id="trips-search" type="search" placeholder="Поиск поездок…" aria-label="Поиск поездок">
+            </label>
+            <form id="logout-form" data-logout-url="{% url 'logout' %}" novalidate>
+                {% csrf_token %}
+                <button class="icon-pill-btn" id="logout-button" type="submit">Выйти</button>
+            </form>
+        </div>
+    </header>
+
+    <section class="journey-hero">
+        <div class="journey-hero__copy">
+            <p class="journey-hero__date" id="hero-today">Планировщик путешествий</p>
+            <h1 class="hero-title">Мои поездки</h1>
+        </div>
+
+        <img class="journey-hero__plane" src="{% static 'users/hero-plane.jpg' %}" alt="" aria-hidden="true">
+
+        <div class="journey-hero__controls">
+            <div class="segmented-pill" role="group" aria-label="Режим просмотра">
+                <button class="segmented-pill__btn segmented-pill__btn--active" type="button" data-quick-mode="all">Все маршруты</button>
+                <button class="segmented-pill__btn" type="button" data-quick-mode="active">Актуальные</button>
             </div>
         </div>
-        <p class="form-banner form-banner--error" id="logout-status" hidden></p>
-        <p class="form-banner" id="trips-status">Загрузка поездок…</p>
-        <div id="trips-list"></div>
-        <aside class="trip-preview" id="trip-preview" hidden></aside>
     </section>
-</main>
-<script type="module" src="{% static 'users/access.js' %}"></script>
-<script type="module" src="{% static 'viewer/trips_list.js' %}"></script>
+
+    <section class="journey-bar" aria-label="Сводка поездок">
+        <div class="journey-bar__metrics">
+            <div class="journey-metric">
+                <span class="journey-metric__label">Всего поездок</span>
+                <span class="journey-metric__value" id="summary-trips-count">—</span>
+            </div>
+            <div class="journey-metric">
+                <span class="journey-metric__label">Ближайшая или текущая</span>
+                <span class="journey-metric__value" id="summary-next-trip">—</span>
+            </div>
+            <div class="journey-metric">
+                <span class="journey-metric__label">Суммарный бюджет</span>
+                <span class="journey-metric__value" id="summary-total-budget">—</span>
+            </div>
+            <div class="journey-metric">
+                <span class="journey-metric__label">Всего расходов</span>
+                <span class="journey-metric__value" id="summary-total-spent">—</span>
+            </div>
+        </div>
+        <div class="journey-bar__cta">
+            <a class="sky-button" href="/trips/new/">Создать поездку</a>
+        </div>
+    </section>
+
+    <div class="pill-strip" id="trips-status-filters" role="group" aria-label="Фильтр по статусу">
+        <button class="filter-pill filter-pill--active" type="button" data-status-filter="all">Все поездки</button>
+        <button class="filter-pill" type="button" data-status-filter="current">Текущие</button>
+        <button class="filter-pill" type="button" data-status-filter="upcoming">Предстоящие</button>
+        <button class="filter-pill" type="button" data-status-filter="completed">Завершённые</button>
+    </div>
+
+    <p class="form-banner form-banner--error" id="logout-status" hidden></p>
+
+    <main class="workspace-grid">
+        <section class="surface-card" aria-label="Список поездок">
+            <p class="form-banner" id="trips-status">Загрузка поездок…</p>
+            <div id="trips-list"></div>
+        </section>
+
+        <aside class="surface-card" aria-label="Краткий просмотр маршрута">
+            <div class="surface-card__header">
+                <h2>Просмотр маршрута</h2>
+            </div>
+            <div id="trip-preview">
+                <p class="empty-state">Выберите поездку и нажмите «Кратко», чтобы увидеть маршрут</p>
+            </div>
+        </aside>
+    </main>
+</div>
+<script type="module" src="{% static 'users/access.js' %}?v=3"></script>
+<script type="module" src="{% static 'viewer/trips_list.js' %}?v=5"></script>
 {% endblock %}

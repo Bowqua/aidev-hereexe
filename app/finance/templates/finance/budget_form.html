@@ -4,25 +4,36 @@
 {% block title %}Изменить бюджет — Let's Go{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'users/access.css' %}">
+<link rel="stylesheet" href="{% static 'users/access.css' %}?v=5">
 {% endblock %}
 
 {% block content %}
-<main class="auth-shell">
-    <section class="auth-card">
-        {% include "users/brand.html" %}
-        <h1 class="auth-title">Изменить бюджет</h1>
+<div class="app-frame app-frame--narrow">
+    <header class="site-header">
+        <a class="brand-link" href="/trips/">{% include "users/brand.html" %}</a>
+        <div class="header-tools">
+            <a class="icon-pill-btn" href="{{ cancel_url }}">← К поездке</a>
+        </div>
+    </header>
+    <main class="form-card">
+        <div class="form-card__head">
+            <h1 class="auth-title">Изменить бюджет</h1>
+            <p class="form-card__subtitle">Общий лимит расходов по поездке с предварительным расчётом остатка</p>
+        </div>
 
         <form id="budget-form" data-submit-url="{{ submit_url }}" data-cancel-url="{{ cancel_url }}" data-spent-kop="{{ spent_kop }}" novalidate>
             {% csrf_token %}
             <div class="field-group">
                 <label class="field-label" for="id_budget">Общий бюджет, ₽</label>
-                <input class="field-input" id="id_budget" name="budgetRub" type="text" inputmode="decimal" value="{{ budget_rub }}">
+                <input class="field-input" id="id_budget" name="budgetRub" type="text" inputmode="decimal" value="{{ budget_rub }}" placeholder="100000">
                 <p class="field-error" data-error-for="budgetKop"></p>
             </div>
 
-            <p>Текущие расходы: <strong id="current-spent-label">0,00 ₽</strong></p>
-            <p id="preliminary-row" hidden>Предварительный остаток: <strong id="preliminary-remaining"></strong></p>
+            <div class="budget-meta-box">
+                <p>Текущие расходы: <strong id="current-spent-label">0,00 ₽</strong></p>
+                <p id="preliminary-row" hidden>Предварительный остаток: <strong id="preliminary-remaining"></strong></p>
+            </div>
+
             <p class="form-banner form-banner--error" id="budget-over-warning" hidden></p>
             <p class="form-banner form-banner--error" id="form-status" hidden></p>
 
@@ -32,7 +43,7 @@
                 <button class="secondary-button" id="budget-cancel" type="button">Отмена</button>
             </div>
         </form>
-    </section>
-</main>
-<script type="module" src="{% static 'finance/budget_form.js' %}"></script>
+    </main>
+</div>
+<script type="module" src="{% static 'finance/budget_form.js' %}?v=3"></script>
 {% endblock %}

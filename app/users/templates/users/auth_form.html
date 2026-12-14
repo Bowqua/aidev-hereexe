@@ -2,34 +2,39 @@
 {% load static %}
 {% block title %}{% block form_title %}{% endblock %} · Let's Go{% endblock %}
 {% block head %}
-    <link rel="stylesheet" href="{% static 'users/access.css' %}">
-    <script type="module" src="{% static 'users/access.js' %}"></script>
+    <link rel="stylesheet" href="{% static 'users/access.css' %}?v=5">
+    <script type="module" src="{% static 'users/access.js' %}?v=3"></script>
 {% endblock %}
 {% block content %}
-    <header class="site-header">{% include "users/brand.html" %}</header>
-    <main class="auth-main">
-        <section class="panel">
+<div class="app-frame app-frame--auth">
+    <header class="site-header">
+        <a class="brand-link" href="/">{% include "users/brand.html" %}</a>
+    </header>
+    <main class="form-card">
+        <div class="form-card__head">
             <h1>{% block heading %}{% endblock %}</h1>
-            <form {% block form_attributes %}{% endblock %} method="post" data-auth-form novalidate>
-                {% csrf_token %}
-                <div class="field">
-                    <label for="id_email">Email</label>
-                    <input id="id_email" name="email" type="email" autocomplete="username"
-                           aria-describedby="email-error" required>
-                    <p class="field-error" id="email-error" data-field-error="email" hidden></p>
-                </div>
-                <div class="field">
-                    <label for="id_password">Пароль</label>
-                    <input id="id_password" name="password" type="password"
-                           autocomplete="{% block password_autocomplete %}current-password{% endblock %}"
-                           aria-describedby="{% block password_description %}password-error{% endblock %}" required>
-                    {% block password_hint %}{% endblock %}
-                    <p class="field-error" id="password-error" data-field-error="password" hidden></p>
-                </div>
-                <p class="form-error" data-form-error role="alert" hidden></p>
-                <button class="primary-button" type="submit">{% block submit_label %}{% endblock %}</button>
-            </form>
-            {% block alternate_link %}{% endblock %}
-        </section>
+            <p class="form-card__subtitle">Планируйте маршруты и бюджет поездок в одном месте</p>
+        </div>
+        <form {% block form_attributes %}{% endblock %} method="post" data-auth-form novalidate>
+            {% csrf_token %}
+            <div class="field">
+                <label for="id_email">Email</label>
+                <input id="id_email" name="email" type="email" autocomplete="username"
+                       aria-describedby="email-error" required>
+                <p class="field-error" id="email-error" data-field-error="email" hidden></p>
+            </div>
+            <div class="field">
+                <label for="id_password">Пароль</label>
+                <input id="id_password" name="password" type="password"
+                       autocomplete="{% block password_autocomplete %}current-password{% endblock %}"
+                       aria-describedby="{% block password_description %}password-error{% endblock %}" required>
+                {% block password_hint %}{% endblock %}
+                <p class="field-error" id="password-error" data-field-error="password" hidden></p>
+            </div>
+            <p class="form-error" data-form-error role="alert" hidden></p>
+            <button class="primary-button" type="submit">{% block submit_label %}{% endblock %}</button>
+        </form>
+        {% block alternate_link %}{% endblock %}
     </main>
+</div>
 {% endblock %}
