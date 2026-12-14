@@ -353,6 +353,7 @@ if (root) {
         btn.addEventListener("click", () => {
             activeCategoryFilter = btn.dataset.catFilter || "all";
             document.querySelectorAll("[data-cat-filter]").forEach((b) => {
+                b.classList.toggle("filter-chip--active", b === btn);
                 b.classList.toggle("filter-pill--active", b === btn);
             });
             renderExpenses(allExpenses);

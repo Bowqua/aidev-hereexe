@@ -1,7 +1,12 @@
+from datetime import date, time
 import json
+import os
+import secrets
+from zoneinfo import ZoneInfo
 
 from django.contrib.auth import authenticate, login as start_session, logout as end_session
 from django.db import IntegrityError, transaction
+from django.db.models import Count
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
@@ -88,7 +93,100 @@ def csrf_failure(request, reason=""):
 @require_GET
 @never_cache
 def index(request):
-    return redirect("trips-page" if request.user.is_authenticated else "login-page")
+    return render(
+        request,
+        "users/landing.html",
+        {"is_authenticated": request.user.is_authenticated},
+    )
+
+
+def _ensure_demo_user():
+    from finance.models import Expense
+    from itinerary.models import Place
+    from itinerary.timezone_utils import resolve_local_datetime
+    from trips.models import Trip
+
+    preferred_email = normalize_email(os.environ.get("LETSGO_DEMO_EMAIL", "traveler@example.com"))
+    preferred = User.objects.filter(email=preferred_email).first()
+    if preferred is not None and Trip.objects.filter(owner_id=preferred.pk).exists():
+        return preferred
+
+    candidate = (
+        User.objects.exclude(email="other@example.com")
+        .annotate(trip_count=Count("trips"))
+        .filter(trip_count__gt=0)
+        .order_by("-trip_count", "pk")
+        .first()
+    )
+    if candidate is not None:
+        return candidate
+
+    if preferred is not None:
+        return preferred
+
+    any_user = User.objects.exclude(email="other@example.com").order_by("pk").first()
+    if any_user is not None:
+        return any_user
+
+    with transaction.atomic():
+        demo_user = User.objects.create_user(preferred_email, secrets.token_urlsafe(16))
+        trip = Trip.objects.create(
+            owner=demo_user,
+            title="Лондон",
+            start_date=date(2026, 12, 10),
+            end_date=date(2026, 12, 13),
+            description="Музеи и прогулки по городу",
+            budget_kop=10_000_000,
+            manual_order=False,
+        )
+        london_tz = ZoneInfo("Europe/London")
+        for title, d, st, et in [
+            ("Британский музей", date(2026, 12, 10), time(10, 0), time(12, 0)),
+            ("Тауэрский мост", date(2026, 12, 11), time(11, 0), time(12, 0)),
+            ("Гайд-парк", date(2026, 12, 12), time(10, 0), None),
+        ]:
+            s_utc, s_off = resolve_local_datetime(d, st, london_tz, "startOffsetMinutes")
+            e_utc, e_off = (
+                resolve_local_datetime(d, et, london_tz, "endOffsetMinutes")
+                if et is not None
+                else (None, None)
+            )
+            Place.objects.create(
+                trip=trip,
+                title=title,
+                local_date=d,
+                local_start_time=st,
+                local_end_time=et,
+                timezone="Europe/London",
+                start_offset_minutes=s_off,
+                end_offset_minutes=e_off,
+                start_at_utc=s_utc,
+                end_at_utc=e_utc,
+            )
+        for title, amount_kop, category in [
+            ("Отель", 4_500_000, "lodging"),
+            ("Поездки по городу", 800_000, "transport"),
+            ("Питание", 1_200_000, "food"),
+        ]:
+            Expense.objects.create(
+                trip=trip,
+                title=title,
+                amount_kop=amount_kop,
+                category=category,
+            )
+        return demo_user
+
+
+@auth_post
+def demo_login(request):
+    from trips.models import Trip
+
+    if request.user.is_authenticated and Trip.objects.filter(owner_id=request.user.pk).exists():
+        return JsonResponse({"id": request.user.pk, "redirect": "/trips/"})
+
+    user = _ensure_demo_user()
+    start_session(request, user, backend="django.contrib.auth.backends.ModelBackend")
+    return JsonResponse({"id": user.pk, "redirect": "/trips/"})
 
 
 @require_GET

@@ -375,6 +375,7 @@ function wireControls() {
         btn.addEventListener("click", () => {
             activeStatusFilter = btn.dataset.statusFilter || "all";
             document.querySelectorAll("[data-status-filter]").forEach((b) => {
+                b.classList.toggle("filter-chip--active", b === btn);
                 b.classList.toggle("filter-pill--active", b === btn);
             });
             renderTripsList();
@@ -385,6 +386,7 @@ function wireControls() {
         btn.addEventListener("click", () => {
             quickMode = btn.dataset.quickMode || "all";
             document.querySelectorAll("[data-quick-mode]").forEach((b) => {
+                b.classList.toggle("segmented-bar__btn--active", b === btn);
                 b.classList.toggle("segmented-pill__btn--active", b === btn);
             });
             renderTripsList();

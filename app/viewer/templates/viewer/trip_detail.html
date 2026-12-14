@@ -2,119 +2,124 @@
 {% load static %}
 
 {% block title %}{{ trip.title }} — Let's Go{% endblock %}
+{% block body_class %}page-app{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'users/access.css' %}?v=5">
+<link rel="stylesheet" href="{% static 'users/access.css' %}?v=7">
 {% endblock %}
 
 {% block content %}
-<div class="app-frame" id="trip-detail-root" data-trip-id="{{ trip.pk }}">
+<div class="app-shell" id="trip-detail-root" data-trip-id="{{ trip.pk }}">
     {% csrf_token %}
-    <header class="site-header">
-        <a class="brand-link" href="/trips/">{% include "users/brand.html" %}</a>
+    <header class="frosted-nav">
+        <div class="frosted-nav__inner">
+            <a class="brand-link" href="/">{% include "users/brand.html" %}</a>
 
-        <nav class="pill-nav" aria-label="Навигация по поездке">
-            <a class="pill-nav__item" href="/trips/">Мои поездки</a>
-            <a class="pill-nav__item pill-nav__item--active" href="/trips/{{ trip.pk }}/" aria-current="page">{{ trip.title }}</a>
-            <a class="pill-nav__item" href="/trips/{{ trip.pk }}/places/new/">+ Место</a>
-            <a class="pill-nav__item" href="/trips/{{ trip.pk }}/expenses/new/">+ Расход</a>
-        </nav>
+            <nav class="nav-links" aria-label="Навигация по поездке">
+                <a class="nav-link" href="/trips/">Мои поездки</a>
+                <a class="nav-link nav-link--active" href="/trips/{{ trip.pk }}/" aria-current="page">{{ trip.title }}</a>
+                <a class="nav-link" href="/trips/{{ trip.pk }}/places/new/">+ Место</a>
+                <a class="nav-link" href="/trips/{{ trip.pk }}/expenses/new/">+ Расход</a>
+            </nav>
 
-        <div class="header-tools">
-            <a class="icon-pill-btn" href="/trips/">← К моим поездкам</a>
+            <div class="header-tools">
+                <a class="action-outline-btn" href="/trips/">← К моим поездкам</a>
+            </div>
         </div>
     </header>
 
-    <section class="journey-hero">
-        <div class="journey-hero__copy">
-            <p class="journey-hero__date" id="trip-dates">{{ trip.start_date|date:"d.m.Y" }}–{{ trip.end_date|date:"d.m.Y" }}</p>
-            <h1 class="hero-title" id="trip-title">{{ trip.title }}</h1>
-            <p class="journey-hero__desc" id="trip-description">{{ trip.description }}</p>
+    <div class="app-container">
+        <section class="terminal-hero">
+            <div class="terminal-hero__glow" aria-hidden="true"></div>
+            <div class="terminal-hero__copy">
+                <p class="terminal-eyebrow" id="trip-dates">{{ trip.start_date|date:"d.m.Y" }}–{{ trip.end_date|date:"d.m.Y" }}</p>
+                <h1 class="stamped-heading" id="trip-title">{{ trip.title }}</h1>
+                <p class="terminal-hero__desc" id="trip-description">{{ trip.description }}</p>
+            </div>
+
+            <div class="terminal-hero__controls">
+                <a class="action-outline-btn" href="/trips/{{ trip.pk }}/edit/">Редактировать</a>
+                <button class="danger-button btn-sm" id="delete-trip-btn" type="button">Удалить</button>
+            </div>
+        </section>
+
+        <section class="telemetry-bar telemetry-bar--with-cta" id="finance-summary" aria-label="Сводка бюджета">
+            <div class="telemetry-bar__grid">
+                <div class="telemetry-metric">
+                    <span class="telemetry-metric__label">Общий бюджет</span>
+                    <span class="telemetry-metric__value" id="budget-value">—</span>
+                </div>
+                <div class="telemetry-metric">
+                    <span class="telemetry-metric__label">Расходы</span>
+                    <span class="telemetry-metric__value" id="spent-value">0,00 ₽</span>
+                </div>
+                <div class="telemetry-metric">
+                    <span class="telemetry-metric__label">Остаток</span>
+                    <span class="telemetry-metric__value" id="remaining-value">—</span>
+                </div>
+                <div class="telemetry-metric">
+                    <span class="telemetry-metric__label">Точек маршрута</span>
+                    <span class="telemetry-metric__value" id="places-count-value">—</span>
+                </div>
+            </div>
+            <div class="telemetry-bar__actions">
+                <a class="secondary-button btn-sm" href="/trips/{{ trip.pk }}/budget/">Изменить бюджет</a>
+                <a class="pill-cta pill-cta--violet pill-cta--sm" href="/trips/{{ trip.pk }}/places/new/">+ Добавить место</a>
+            </div>
+        </section>
+
+        <div class="filter-strip" id="expense-category-filters" role="group" aria-label="Фильтр расходов по категориям">
+            <button class="filter-chip filter-chip--active" type="button" data-cat-filter="all">Все расходы</button>
+            <button class="filter-chip" type="button" data-cat-filter="lodging">Проживание</button>
+            <button class="filter-chip" type="button" data-cat-filter="transport">Транспорт</button>
+            <button class="filter-chip" type="button" data-cat-filter="food">Питание</button>
+            <button class="filter-chip" type="button" data-cat-filter="entertainment">Развлечения</button>
+            <button class="filter-chip" type="button" data-cat-filter="other">Другое</button>
         </div>
 
-        <img class="journey-hero__plane" src="{% static 'users/hero-plane.jpg' %}" alt="" aria-hidden="true">
+        <p class="form-banner form-banner--error" id="overbudget-warning" hidden></p>
+        <p class="form-banner form-banner--error" id="detail-status" hidden></p>
 
-        <div class="journey-hero__controls">
-            <div class="segmented-pill">
-                <a class="segmented-pill__btn segmented-pill__btn--active" href="/trips/{{ trip.pk }}/edit/">Редактировать</a>
-                <button class="segmented-pill__btn segmented-pill__btn--danger" id="delete-trip-btn" type="button">Удалить</button>
-            </div>
-        </div>
-    </section>
+        <main class="workspace-grid">
+            <section class="terminal-card" aria-labelledby="route-heading">
+                <div class="terminal-card__header">
+                    <h2 id="route-heading">Маршрут</h2>
+                    <div class="terminal-card__actions">
+                        <a class="secondary-button btn-xs" href="/trips/{{ trip.pk }}/places/new/">+ Добавить место</a>
+                    </div>
+                </div>
+                <div id="places-list">
+                    <p class="empty-state">Мест пока нет</p>
+                </div>
+            </section>
 
-    <section class="journey-bar" id="finance-summary" aria-label="Сводка бюджета">
-        <div class="journey-bar__metrics">
-            <div class="journey-metric">
-                <span class="journey-metric__label">Общий бюджет</span>
-                <span class="journey-metric__value" id="budget-value">—</span>
-            </div>
-            <div class="journey-metric">
-                <span class="journey-metric__label">Расходы</span>
-                <span class="journey-metric__value" id="spent-value">0,00 ₽</span>
-            </div>
-            <div class="journey-metric">
-                <span class="journey-metric__label">Остаток</span>
-                <span class="journey-metric__value" id="remaining-value">—</span>
-            </div>
-            <div class="journey-metric">
-                <span class="journey-metric__label">Точек маршрута</span>
-                <span class="journey-metric__value" id="places-count-value">—</span>
-            </div>
-        </div>
-        <div class="journey-bar__cta">
-            <a class="secondary-button btn-sm" href="/trips/{{ trip.pk }}/budget/">Изменить бюджет</a>
-            <a class="sky-button btn-sm" href="/trips/{{ trip.pk }}/places/new/">Добавить место</a>
-        </div>
-    </section>
+            <section class="terminal-card" aria-labelledby="finance-heading">
+                <div class="terminal-card__header">
+                    <h2 id="finance-heading">Бюджет и расходы</h2>
+                    <div class="terminal-card__actions">
+                        <a class="secondary-button btn-xs" href="/trips/{{ trip.pk }}/expenses/new/">+ Расход</a>
+                    </div>
+                </div>
 
-    <div class="pill-strip" id="expense-category-filters" role="group" aria-label="Фильтр расходов по категориям">
-        <button class="filter-pill filter-pill--active" type="button" data-cat-filter="all">Все расходы</button>
-        <button class="filter-pill" type="button" data-cat-filter="lodging">Проживание</button>
-        <button class="filter-pill" type="button" data-cat-filter="transport">Транспорт</button>
-        <button class="filter-pill" type="button" data-cat-filter="food">Питание</button>
-        <button class="filter-pill" type="button" data-cat-filter="entertainment">Развлечения</button>
-        <button class="filter-pill" type="button" data-cat-filter="other">Другое</button>
+                <div class="budget-progress" id="budget-progress" hidden>
+                    <div class="budget-progress__meta">
+                        <span>Использовано бюджета</span>
+                        <strong id="budget-progress-pct">0%</strong>
+                    </div>
+                    <div class="budget-progress__track">
+                        <div class="budget-progress__fill" id="budget-progress-fill"></div>
+                    </div>
+                </div>
+
+                <div id="expenses-list">
+                    <p class="empty-state">Расходов пока нет</p>
+                </div>
+            </section>
+        </main>
     </div>
 
-    <p class="form-banner form-banner--error" id="overbudget-warning" hidden></p>
-    <p class="form-banner form-banner--error" id="detail-status" hidden></p>
-
-    <main class="workspace-grid">
-        <section class="surface-card" aria-labelledby="route-heading">
-            <div class="surface-card__header">
-                <h2 id="route-heading">Маршрут</h2>
-                <div class="surface-card__actions">
-                    <a class="primary-button btn-sm" href="/trips/{{ trip.pk }}/places/new/">+ Добавить место</a>
-                </div>
-            </div>
-            <div id="places-list">
-                <p class="empty-state">Мест пока нет</p>
-            </div>
-        </section>
-
-        <section class="surface-card" aria-labelledby="finance-heading">
-            <div class="surface-card__header">
-                <h2 id="finance-heading">Бюджет и расходы</h2>
-                <div class="surface-card__actions">
-                    <a class="sky-button btn-sm" href="/trips/{{ trip.pk }}/expenses/new/">+ Расход</a>
-                </div>
-            </div>
-
-            <div class="budget-progress" id="budget-progress" hidden>
-                <div class="budget-progress__meta">
-                    <span>Использовано бюджета</span>
-                    <strong id="budget-progress-pct">0%</strong>
-                </div>
-                <div class="budget-progress__track">
-                    <div class="budget-progress__fill" id="budget-progress-fill"></div>
-                </div>
-            </div>
-
-            <div id="expenses-list">
-                <p class="empty-state">Расходов пока нет</p>
-            </div>
-        </section>
-    </main>
+    {% include "users/footer.html" %}
 </div>
-<script type="module" src="{% static 'viewer/trip_detail.js' %}?v=3"></script>
+<script type="module" src="{% static 'users/access.js' %}?v=4"></script>
+<script type="module" src="{% static 'viewer/trip_detail.js' %}?v=4"></script>
 {% endblock %}
