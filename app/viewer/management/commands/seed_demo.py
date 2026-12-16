@@ -28,17 +28,15 @@ class Command(BaseCommand):
     @transaction.atomic
     def handle(self, *args, **options):
         password = options["password"] or secrets.token_urlsafe(12)
-        traveler, created_t = User.objects.get_or_create(email="traveler@example.com")
-        if created_t:
-            traveler.set_password(password)
-            traveler.save(update_fields=["password"])
+        traveler, _ = User.objects.get_or_create(email="traveler@example.com")
+        traveler.set_password(password)
+        traveler.save(update_fields=["password"])
 
-        other, created_o = User.objects.get_or_create(email="other@example.com")
-        if created_o:
-            other.set_password(password)
-            other.save(update_fields=["password"])
+        other, _ = User.objects.get_or_create(email="other@example.com")
+        other.set_password(password)
+        other.save(update_fields=["password"])
 
-        trip, created_trip = Trip.objects.get_or_create(
+        trip, _ = Trip.objects.update_or_create(
             owner=traveler,
             title="Лондон",
             start_date=date(2026, 12, 10),
@@ -46,42 +44,49 @@ class Command(BaseCommand):
             defaults={
                 "description": "Музеи и прогулки по городу",
                 "budget_kop": 10_000_000,
+                "manual_order": False,
             },
         )
-        if created_trip:
-            london_tz = ZoneInfo("Europe/London")
-            places_spec = [
-                ("Британский музей", date(2026, 12, 10), time(10, 0), time(12, 0)),
-                ("Тауэрский мост", date(2026, 12, 11), time(11, 0), time(12, 30)),
-                ("Гайд-парк", date(2026, 12, 12), time(15, 0), time(16, 30)),
-            ]
-            for title, d, st, et in places_spec:
-                s_utc, s_off = resolve_local_datetime(d, st, london_tz, "startOffsetMinutes")
-                e_utc, e_off = resolve_local_datetime(d, et, london_tz, "endOffsetMinutes")
-                Place.objects.create(
-                    trip=trip,
-                    title=title,
-                    local_date=d,
-                    local_start_time=st,
-                    local_end_time=et,
-                    timezone="Europe/London",
-                    start_offset_minutes=s_off,
-                    end_offset_minutes=e_off,
-                    start_at_utc=s_utc,
-                    end_at_utc=e_utc,
-                )
+        trip.places.all().delete()
+        trip.expenses.all().delete()
 
-            for title, amount_kop, category in [
-                ("Отель", 4_500_000, "lodging"),
-                ("Еда", 800_000, "food"),
-                ("Билеты", 1_200_000, "transport"),
-            ]:
-                Expense.objects.create(
-                    trip=trip,
-                    title=title,
-                    amount_kop=amount_kop,
-                    category=category,
-                )
+        london_tz = ZoneInfo("Europe/London")
+        places_spec = [
+            ("Британский музей", date(2026, 12, 10), time(10, 0), time(12, 0)),
+            ("Тауэрский мост", date(2026, 12, 11), time(11, 0), time(12, 0)),
+            ("Гайд-парк", date(2026, 12, 12), time(10, 0), None),
+        ]
+        for title, d, st, et in places_spec:
+            s_utc, s_off = resolve_local_datetime(d, st, london_tz, "startOffsetMinutes")
+            e_utc, e_off = (
+                resolve_local_datetime(d, et, london_tz, "endOffsetMinutes")
+                if et is not None
+                else (None, None)
+            )
+            Place.objects.create(
+                trip=trip,
+                title=title,
+                local_date=d,
+                local_start_time=st,
+                local_end_time=et,
+                timezone="Europe/London",
+                start_offset_minutes=s_off,
+                end_offset_minutes=e_off,
+                start_at_utc=s_utc,
+                end_at_utc=e_utc,
+            )
+
+        for title, amount_kop, category in [
+            ("Отель", 4_500_000, "lodging"),
+            ("Поездки по городу", 800_000, "transport"),
+            ("Питание", 1_200_000, "food"),
+        ]:
+            Expense.objects.create(
+                trip=trip,
+                title=title,
+                amount_kop=amount_kop,
+                category=category,
+            )
 
         Trip.objects.get_or_create(
             owner=other,
@@ -91,6 +96,6 @@ class Command(BaseCommand):
         )
 
         self.stdout.write(
-            f"Demo data ready: traveler@example.com / other@example.com "
-            f"(password: {password if (created_t or created_o) else 'unchanged'})."
+            "Demo data reset: traveler@example.com / other@example.com "
+            f"(password: {password})."
         )

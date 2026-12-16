@@ -1,8 +1,10 @@
+from contextlib import contextmanager
 from datetime import datetime
 from uuid import UUID
 from zoneinfo import ZoneInfo
 
 from django.apps import apps
+from django.db import connection, transaction
 
 from finance.budget import calculate_budget
 from finance.services import finance_snapshot, list_finance
@@ -22,6 +24,10 @@ def _kop_str(value: int | None) -> str | None:
     return None if value is None else str(value)
 
 
+def _russian_title_key(title: str) -> str:
+    return title.casefold().replace("ё", "е")
+
+
 def _trip_list_sort_key(item: dict):
     status_group = 1 if item["status"] == "completed" else 0
     date_order = (
@@ -29,7 +35,7 @@ def _trip_list_sort_key(item: dict):
         if status_group == 1
         else item["_start_date"].toordinal()
     )
-    return (status_group, date_order, item["title"].casefold(), item["id"])
+    return (status_group, date_order, _russian_title_key(item["title"]), item["id"])
 
 
 def list_trips(actor_id: UUID, viewer_tz: ZoneInfo) -> list[dict]:
@@ -66,28 +72,40 @@ def list_trips(actor_id: UUID, viewer_tz: ZoneInfo) -> list[dict]:
     return items
 
 
-def trip_detail(actor_id: UUID, trip_id: UUID, viewer_tz: ZoneInfo) -> dict:
-    ref = require_owned_trip(actor_id, trip_id)
-    trip = Trip.objects.get(pk=ref.id)
-    today = datetime.now(viewer_tz).date()
-    budget_kop = trip.budget_kop_int
-    snap = finance_snapshot(trip.pk, budget_kop)
-    places = []
-    if apps.is_installed("itinerary"):
-        from itinerary.services import ordered_places
+@contextmanager
+def _consistent_read():
+    if connection.in_atomic_block:
+        yield
+        return
+    with transaction.atomic():
+        with connection.cursor() as cursor:
+            cursor.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
+        yield
 
-        places = ordered_places(ref, viewer_tz)
-    return {
-        "id": str(trip.pk),
-        "title": trip.title,
-        "startDate": trip.start_date.isoformat(),
-        "endDate": trip.end_date.isoformat(),
-        "status": compute_trip_status(trip.start_date, trip.end_date, today),
-        "budgetKop": snap["budgetKop"],
-        "spentKop": snap["spentKop"],
-        "remainingKop": snap["remainingKop"],
-        "overKop": snap["overKop"],
-        "description": trip.description,
-        "places": places,
-        "expenses": snap["expenses"],
-    }
+
+def trip_detail(actor_id: UUID, trip_id: UUID, viewer_tz: ZoneInfo) -> dict:
+    with _consistent_read():
+        ref = require_owned_trip(actor_id, trip_id)
+        trip = Trip.objects.get(pk=ref.id)
+        today = datetime.now(viewer_tz).date()
+        budget_kop = trip.budget_kop_int
+        snap = finance_snapshot(trip.pk, budget_kop)
+        places = []
+        if apps.is_installed("itinerary"):
+            from itinerary.services import ordered_places
+
+            places = ordered_places(ref, viewer_tz)
+        return {
+            "id": str(trip.pk),
+            "title": trip.title,
+            "startDate": trip.start_date.isoformat(),
+            "endDate": trip.end_date.isoformat(),
+            "status": compute_trip_status(trip.start_date, trip.end_date, today),
+            "budgetKop": snap["budgetKop"],
+            "spentKop": snap["spentKop"],
+            "remainingKop": snap["remainingKop"],
+            "overKop": snap["overKop"],
+            "description": trip.description,
+            "places": places,
+            "expenses": snap["expenses"],
+        }

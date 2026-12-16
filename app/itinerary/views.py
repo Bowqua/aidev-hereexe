@@ -24,7 +24,7 @@ from itinerary.services import (
     preview_place,
     update_place,
 )
-from itinerary.timezone_utils import TimeAmbiguousError, TimeGapError
+from itinerary.timezone_utils import TimeAmbiguousError, TimeGapError, TimeOffsetError
 from trips.models import Trip
 from users.access import AuthenticationRequired, TripNotFound, require_actor, require_owned_trip
 
@@ -36,9 +36,24 @@ def _parse_uuid(raw_id: str) -> UUID | None:
         return None
 
 
+def _trip_owner_error(actor_id, trip_id):
+    try:
+        require_owned_trip(actor_id, trip_id)
+    except TripNotFound:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    return None
+
+
 def _handle_time_or_validation_error(exc: Exception):
     if isinstance(exc, PlaceValidationError):
         return api_error(422, "validation", "Проверьте заполнение полей", fields=exc.fields)
+    if isinstance(exc, TimeOffsetError):
+        return api_error(
+            422,
+            "validation",
+            "Проверьте заполнение полей",
+            fields={exc.field: "Смещение не соответствует местному времени"},
+        )
     if isinstance(exc, TimeGapError):
         return api_error(
             422,
@@ -97,6 +112,9 @@ def place_preview_api(request, actor_id, trip_id):
     parsed_trip = _parse_uuid(trip_id)
     if parsed_trip is None:
         return api_error(404, "trip_not_found", "Поездка не найдена")
+    owner_error = _trip_owner_error(actor_id, parsed_trip)
+    if owner_error is not None:
+        return owner_error
 
     viewer_tz = parse_viewer_tz(request)
     if viewer_tz is None:
@@ -118,7 +136,7 @@ def place_preview_api(request, actor_id, trip_id):
         return api_error(404, "trip_not_found", "Поездка не найдена")
     except PlaceNotFound:
         return api_error(404, "place_not_found", "Место не найдено")
-    except (PlaceValidationError, TimeGapError, TimeAmbiguousError) as exc:
+    except (PlaceValidationError, TimeGapError, TimeAmbiguousError, TimeOffsetError) as exc:
         return _handle_time_or_validation_error(exc)
     return JsonResponse(result, status=200)
 
@@ -170,6 +188,9 @@ def place_item_api(request, actor_id, trip_id, place_id):
     parsed_trip = _parse_uuid(trip_id)
     if parsed_trip is None:
         return api_error(404, "trip_not_found", "Поездка не найдена")
+    owner_error = _trip_owner_error(actor_id, parsed_trip)
+    if owner_error is not None:
+        return owner_error
     parsed_place = _parse_uuid(place_id)
     if parsed_place is None:
         return api_error(404, "place_not_found", "Место не найдено")
@@ -200,7 +221,7 @@ def place_item_api(request, actor_id, trip_id, place_id):
         return api_error(404, "trip_not_found", "Поездка не найдена")
     except PlaceNotFound:
         return api_error(404, "place_not_found", "Место не найдено")
-    except (PlaceValidationError, TimeGapError, TimeAmbiguousError) as exc:
+    except (PlaceValidationError, TimeGapError, TimeAmbiguousError, TimeOffsetError) as exc:
         return _handle_time_or_validation_error(exc)
 
 
@@ -209,6 +230,9 @@ def place_move_api(request, actor_id, trip_id, place_id):
     parsed_trip = _parse_uuid(trip_id)
     if parsed_trip is None:
         return api_error(404, "trip_not_found", "Поездка не найдена")
+    owner_error = _trip_owner_error(actor_id, parsed_trip)
+    if owner_error is not None:
+        return owner_error
     parsed_place = _parse_uuid(place_id)
     if parsed_place is None:
         return api_error(404, "place_not_found", "Место не найдено")
@@ -245,6 +269,9 @@ def places_collection_api(request, actor_id, trip_id):
     parsed_trip = _parse_uuid(trip_id)
     if parsed_trip is None:
         return api_error(404, "trip_not_found", "Поездка не найдена")
+    owner_error = _trip_owner_error(actor_id, parsed_trip)
+    if owner_error is not None:
+        return owner_error
 
     data = json_object(request)
     if data is None:
@@ -258,5 +285,5 @@ def places_collection_api(request, actor_id, trip_id):
         )
     except TripNotFound:
         return api_error(404, "trip_not_found", "Поездка не найдена")
-    except (PlaceValidationError, TimeGapError, TimeAmbiguousError) as exc:
+    except (PlaceValidationError, TimeGapError, TimeAmbiguousError, TimeOffsetError) as exc:
         return _handle_time_or_validation_error(exc)

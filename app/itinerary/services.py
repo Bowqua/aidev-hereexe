@@ -8,6 +8,7 @@ from itinerary.models import Place
 from itinerary.timezone_utils import (
     TimeAmbiguousError,
     TimeGapError,
+    TimeOffsetError,
     build_visit_view,
     resolve_local_datetime,
 )
@@ -114,7 +115,7 @@ def validate_place_input(payload: dict, viewer_tz: ZoneInfo | None = None) -> di
         fields["endOffsetMinutes"] = "Некорректное смещение времени"
 
     if local_start is not None and local_end is not None and local_end <= local_start:
-        fields["endTime"] = "Время окончания должно быть позже времени начала"
+        fields["endTime"] = "Окончание должно быть позже начала в пределах одной даты"
 
     if fields:
         raise PlaceValidationError(fields)
@@ -141,7 +142,7 @@ def validate_place_input(payload: dict, viewer_tz: ZoneInfo | None = None) -> di
         )
         if end_utc <= start_utc:
             raise PlaceValidationError(
-                {"endTime": "Время окончания должно быть позже времени начала"}
+                {"endTime": "Окончание должно быть позже начала в пределах одной даты"}
             )
 
     return {
@@ -203,6 +204,10 @@ def period_warnings(trip_ref, start_date: date, end_date: date) -> list[dict]:
     ]
 
 
+def _russian_title_key(title: str) -> str:
+    return title.casefold().replace("ё", "е")
+
+
 def ordered_places(trip_ref, viewer_tz: ZoneInfo) -> list[dict]:
     places = list(Place.objects.filter(trip_id=trip_ref.id))
     if trip_ref.manual_order:
@@ -211,12 +216,12 @@ def ordered_places(trip_ref, viewer_tz: ZoneInfo) -> list[dict]:
                 p.position is None,
                 p.position or 0,
                 p.start_at_utc,
-                p.title.casefold(),
+                _russian_title_key(p.title),
                 str(p.pk),
             )
         )
     else:
-        places.sort(key=lambda p: (p.start_at_utc, p.title.casefold(), str(p.pk)))
+        places.sort(key=lambda p: (p.start_at_utc, _russian_title_key(p.title), str(p.pk)))
 
     result: list[dict] = []
     for place in places:

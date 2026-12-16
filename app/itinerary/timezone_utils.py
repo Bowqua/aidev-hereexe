@@ -15,6 +15,12 @@ class TimeAmbiguousError(Exception):
         self.options = options
 
 
+class TimeOffsetError(Exception):
+    def __init__(self, field: str):
+        super().__init__("Offset does not match local time")
+        self.field = field
+
+
 def _format_option(utc_dt: datetime, offset_min: int, viewer_tz: ZoneInfo | None) -> dict:
     item = {"offsetMinutes": offset_min}
     if viewer_tz is not None:
@@ -61,6 +67,8 @@ def resolve_local_datetime(
             return utc1, off1
         raise TimeAmbiguousError(field, options)
 
+    if chosen_offset_minutes is not None and chosen_offset_minutes != off0:
+        raise TimeOffsetError(field)
     return utc0, off0
 
 

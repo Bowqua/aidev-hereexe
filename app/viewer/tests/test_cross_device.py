@@ -94,11 +94,40 @@ class CrossDeviceSyncTests(TestCase):
     def test_seed_demo_command_is_idempotent_and_creates_london_fixture(self):
         out = StringIO()
         call_command("seed_demo", password="demo_pass_123", stdout=out)
-        call_command("seed_demo", password="demo_pass_123", stdout=out)
-
         traveler = User.objects.get(email="traveler@example.com")
         trip = Trip.objects.get(owner=traveler, title="Лондон")
+        Place.objects.filter(trip=trip, title="Гайд-парк").update(title="Старое название")
+        Expense.objects.create(trip=trip, title="Лишний расход", amount_kop=1, category="other")
+
+        call_command("seed_demo", password="new_demo_pass_456", stdout=out)
+
+        traveler.refresh_from_db()
+        self.assertTrue(traveler.check_password("new_demo_pass_456"))
+        self.assertFalse(traveler.check_password("demo_pass_123"))
         self.assertEqual(trip.budget_kop, 10_000_000)
-        self.assertEqual(Place.objects.filter(trip=trip).count(), 3)
-        self.assertEqual(Expense.objects.filter(trip=trip).count(), 3)
+        places = {place.title: place for place in Place.objects.filter(trip=trip)}
+        self.assertEqual(
+            {
+                title: (
+                    place.local_date.isoformat(),
+                    place.local_start_time.strftime("%H:%M"),
+                    place.local_end_time.strftime("%H:%M") if place.local_end_time else None,
+                )
+                for title, place in places.items()
+            },
+            {
+                "Британский музей": ("2026-12-10", "10:00", "12:00"),
+                "Тауэрский мост": ("2026-12-11", "11:00", "12:00"),
+                "Гайд-парк": ("2026-12-12", "10:00", None),
+            },
+        )
+        self.assertIsNone(places["Гайд-парк"].end_at_utc)
+        self.assertEqual(
+            set(Expense.objects.filter(trip=trip).values_list("title", "amount_kop", "category")),
+            {
+                ("Отель", 4_500_000, "lodging"),
+                ("Поездки по городу", 800_000, "transport"),
+                ("Питание", 1_200_000, "food"),
+            },
+        )
         self.assertTrue(User.objects.filter(email="other@example.com").exists())

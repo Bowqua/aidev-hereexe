@@ -5,6 +5,17 @@ from django.db import models
 from django.db.models import F, Q
 
 
+class UnboundedDecimalField(models.Field):
+    def db_type(self, connection):
+        return "numeric"
+
+    def get_internal_type(self):
+        return "DecimalField"
+
+    def get_prep_value(self, value):
+        return None if value is None else int(value)
+
+
 class Trip(models.Model):
     """User-owned trip with calendar dates, optional description, and optional budget in kopecks."""
 
@@ -18,9 +29,7 @@ class Trip(models.Model):
     start_date = models.DateField()
     end_date = models.DateField()
     description = models.TextField(blank=True, default="")
-    budget_kop = models.DecimalField(
-        max_digits=38,
-        decimal_places=0,
+    budget_kop = UnboundedDecimalField(
         null=True,
         blank=True,
     )
