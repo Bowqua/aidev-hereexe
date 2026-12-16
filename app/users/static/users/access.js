@@ -182,6 +182,16 @@ if (logoutForm) {
     });
 }
 
+const menuToggle = document.getElementById("mobile-menu-toggle");
+const primaryNav = document.getElementById("primary-nav");
+if (menuToggle && primaryNav) {
+    menuToggle.addEventListener("click", () => {
+        const isOpen = primaryNav.classList.toggle("nav-links--open");
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.textContent = isOpen ? "Закрыть" : "Меню";
+    });
+}
+
 const coordEl = document.querySelector("[data-live-coords]");
 if (coordEl && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     let lat = 55.7558;

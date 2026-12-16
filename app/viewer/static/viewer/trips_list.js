@@ -103,14 +103,30 @@ let quickMode = "all";
 let searchQuery = "";
 let selectedPreviewId = null;
 
+function formatTripsCount(count) {
+    const mod10 = count % 10;
+    const mod100 = count % 100;
+    if (mod10 === 1 && mod100 !== 11) {
+        return `${count} поездка`;
+    }
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
+        return `${count} поездки`;
+    }
+    return `${count} поездок`;
+}
+
 function updateSummaryBar(trips) {
     const countEl = document.getElementById("summary-trips-count");
+    const heroCountEl = document.getElementById("trips-count");
     const nextEl = document.getElementById("summary-next-trip");
     const budgetEl = document.getElementById("summary-total-budget");
     const spentEl = document.getElementById("summary-total-spent");
 
     if (countEl) {
         countEl.textContent = String(trips.length);
+    }
+    if (heroCountEl) {
+        heroCountEl.textContent = formatTripsCount(trips.length);
     }
 
     if (nextEl) {
@@ -244,7 +260,7 @@ function renderTripsList() {
 
     if (allTrips.length === 0) {
         statusEl.hidden = false;
-        statusEl.textContent = "Поездок пока нет";
+        statusEl.textContent = "Пока нет поездок. Создайте первую поездку, чтобы собрать маршрут и расходы";
         listEl.textContent = "";
         return;
     }

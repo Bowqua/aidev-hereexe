@@ -77,6 +77,7 @@
             <button class="filter-chip" type="button" data-cat-filter="other">Другое</button>
         </div>
 
+        <p class="form-banner" id="detail-loading">Загружаем поездку…</p>
         <p class="form-banner form-banner--error" id="overbudget-warning" hidden></p>
         <p class="form-banner form-banner--error" id="detail-status" hidden></p>
 
@@ -89,7 +90,7 @@
                     </div>
                 </div>
                 <div id="places-list">
-                    <p class="empty-state">Мест пока нет</p>
+                    <p class="empty-state">В маршруте пока нет мест</p>
                 </div>
             </section>
 
@@ -118,8 +119,20 @@
         </main>
     </div>
 
+    <dialog class="app-dialog" id="action-dialog" aria-labelledby="action-dialog-title">
+        <div class="app-dialog__body">
+            <h2 class="app-dialog__title" id="action-dialog-title">Подтвердите удаление</h2>
+            <p class="app-dialog__text" id="action-dialog-text"></p>
+            <p class="form-banner form-banner--error" id="action-dialog-error" hidden>Не удалось удалить. Повторите попытку</p>
+            <div class="app-dialog__actions">
+                <button class="secondary-button btn-sm" id="action-dialog-cancel" type="button">Отмена</button>
+                <button class="danger-button btn-sm" id="action-dialog-confirm" type="button" data-busy-label="Удаляем…" data-idle-label="Удалить" data-retry-label="Повторить">Удалить</button>
+            </div>
+        </div>
+    </dialog>
+
     {% include "users/footer.html" %}
 </div>
-<script type="module" src="{% static 'users/access.js' %}?v=4"></script>
-<script type="module" src="{% static 'viewer/trip_detail.js' %}?v=4"></script>
+<script type="module" src="{% static 'users/access.js' %}?v=5"></script>
+<script type="module" src="{% static 'viewer/trip_detail.js' %}?v=5"></script>
 {% endblock %}

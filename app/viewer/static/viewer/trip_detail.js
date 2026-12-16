@@ -47,6 +47,147 @@ if (root) {
     }
 
     const detailStatus = document.getElementById("detail-status");
+    const detailLoading = document.getElementById("detail-loading");
+    const actionDialog = document.getElementById("action-dialog");
+    const actionDialogTitle = document.getElementById("action-dialog-title");
+    const actionDialogText = document.getElementById("action-dialog-text");
+    const actionDialogError = document.getElementById("action-dialog-error");
+    const actionDialogCancel = document.getElementById("action-dialog-cancel");
+    const actionDialogConfirm = document.getElementById("action-dialog-confirm");
+
+    let activeDeleteState = null;
+
+    function closeDeleteDialog() {
+        const trigger = activeDeleteState?.trigger || null;
+        activeDeleteState = null;
+        if (actionDialog && actionDialog.open) {
+            actionDialog.close();
+        }
+        if (actionDialogError) {
+            actionDialogError.hidden = true;
+        }
+        if (actionDialogConfirm) {
+            actionDialogConfirm.disabled = false;
+            actionDialogConfirm.textContent = actionDialogConfirm.dataset.idleLabel || "Удалить";
+        }
+        if (actionDialogCancel) {
+            actionDialogCancel.disabled = false;
+        }
+        if (trigger && typeof trigger.focus === "function") {
+            trigger.focus();
+        }
+    }
+
+    function openDeleteDialog({ title, text, url, trigger, onSuccess }) {
+        activeDeleteState = {
+            url,
+            trigger,
+            onSuccess,
+            idempotencyKey: generateIdempotencyKey(),
+            busy: false,
+        };
+        if (actionDialogTitle) {
+            actionDialogTitle.textContent = title;
+        }
+        if (actionDialogText) {
+            actionDialogText.textContent = text || "";
+            actionDialogText.hidden = !text;
+        }
+        if (actionDialogError) {
+            actionDialogError.hidden = true;
+            actionDialogError.textContent = "Не удалось удалить. Повторите попытку";
+        }
+        if (actionDialogConfirm) {
+            actionDialogConfirm.disabled = false;
+            actionDialogConfirm.textContent = actionDialogConfirm.dataset.idleLabel || "Удалить";
+        }
+        if (actionDialogCancel) {
+            actionDialogCancel.disabled = false;
+        }
+        if (actionDialog && typeof actionDialog.showModal === "function") {
+            actionDialog.showModal();
+        }
+    }
+
+    if (actionDialog) {
+        actionDialog.addEventListener("click", (event) => {
+            if (event.target === actionDialog && !activeDeleteState?.busy) {
+                closeDeleteDialog();
+            }
+        });
+        actionDialog.addEventListener("cancel", (event) => {
+            if (activeDeleteState?.busy) {
+                event.preventDefault();
+                return;
+            }
+            event.preventDefault();
+            closeDeleteDialog();
+        });
+    }
+
+    if (actionDialogCancel) {
+        actionDialogCancel.addEventListener("click", () => {
+            if (!activeDeleteState?.busy) {
+                closeDeleteDialog();
+            }
+        });
+    }
+
+    if (actionDialogConfirm) {
+        actionDialogConfirm.addEventListener("click", async () => {
+            if (!activeDeleteState || activeDeleteState.busy) {
+                return;
+            }
+            const state = activeDeleteState;
+            state.busy = true;
+            actionDialogConfirm.disabled = true;
+            actionDialogConfirm.textContent = actionDialogConfirm.dataset.busyLabel || "Удаляем…";
+            if (actionDialogCancel) {
+                actionDialogCancel.disabled = true;
+            }
+            if (actionDialogError) {
+                actionDialogError.hidden = true;
+            }
+
+            try {
+                const resp = await fetch(state.url, {
+                    method: "DELETE",
+                    credentials: "same-origin",
+                    headers: {
+                        "X-CSRFToken": getCsrfToken(),
+                        "Idempotency-Key": state.idempotencyKey,
+                    },
+                });
+                if (resp.ok) {
+                    state.busy = false;
+                    const callback = state.onSuccess;
+                    closeDeleteDialog();
+                    if (callback) {
+                        await callback();
+                    }
+                    return;
+                }
+                if (actionDialogError) {
+                    actionDialogError.textContent = "Не удалось удалить. Повторите попытку";
+                    actionDialogError.hidden = false;
+                }
+            } catch {
+                if (actionDialogError) {
+                    actionDialogError.textContent = "Не удалось удалить. Повторите попытку";
+                    actionDialogError.hidden = false;
+                }
+            } finally {
+                if (activeDeleteState === state) {
+                    state.busy = false;
+                    actionDialogConfirm.disabled = false;
+                    actionDialogConfirm.textContent = actionDialogConfirm.dataset.retryLabel || "Повторить";
+                    if (actionDialogCancel) {
+                        actionDialogCancel.disabled = false;
+                    }
+                }
+            }
+        });
+    }
 
     function showStatusError(msg) {
         if (detailStatus) {
@@ -92,7 +233,7 @@ if (root) {
         if (!places || places.length === 0) {
             const p = document.createElement("p");
             p.className = "empty-state";
-            p.textContent = "Мест пока нет";
+            p.textContent = "В маршруте пока нет мест";
             container.appendChild(p);
             return;
         }
@@ -206,9 +347,13 @@ if (root) {
             delBtn.className = "danger-button btn-xs";
             delBtn.textContent = "Удалить";
             delBtn.addEventListener("click", () => {
-                if (window.confirm(`Удалить место «${place.title}»?`)) {
-                    sendAction(`/api/v1/trips/${tripId}/places/${place.id}`, "DELETE");
-                }
+                openDeleteDialog({
+                    title: `Удалить место «${place.title}»?`,
+                    text: "",
+                    url: `/api/v1/trips/${tripId}/places/${place.id}`,
+                    trigger: delBtn,
+                    onSuccess: loadDetail,
+                });
             });
 
             actions.append(upBtn, downBtn, editA, delBtn);
@@ -305,9 +450,13 @@ if (root) {
             delBtn.className = "danger-button btn-xs";
             delBtn.textContent = "Удалить";
             delBtn.addEventListener("click", () => {
-                if (window.confirm(`Удалить расход «${exp.title}»?`)) {
-                    sendAction(`/api/v1/trips/${tripId}/expenses/${exp.id}`, "DELETE");
-                }
+                openDeleteDialog({
+                    title: `Удалить расход «${exp.title}»?`,
+                    text: "",
+                    url: `/api/v1/trips/${tripId}/expenses/${exp.id}`,
+                    trigger: delBtn,
+                    onSuccess: loadDetail,
+                });
             });
 
             actions.append(editA, delBtn);
@@ -361,55 +510,53 @@ if (root) {
     });
 
     async function loadDetail() {
-        const resp = await fetch(`/api/v1/trips/${tripId}?viewerTz=${encodeURIComponent(viewerTz)}`, {
-            credentials: "same-origin",
-        });
-        if (!resp.ok) {
-            return;
-        }
-        const detail = await resp.json();
-        document.getElementById("budget-value").textContent = formatRubles(detail.budgetKop);
-        document.getElementById("spent-value").textContent = formatRubles(detail.spentKop);
-        document.getElementById("remaining-value").textContent = formatRubles(detail.remainingKop);
-        updateBudgetProgress(detail);
+        try {
+            const resp = await fetch(`/api/v1/trips/${tripId}?viewerTz=${encodeURIComponent(viewerTz)}`, {
+                credentials: "same-origin",
+            });
+            if (!resp.ok) {
+                showStatusError("Не удалось загрузить поездку");
+                return;
+            }
+            const detail = await resp.json();
+            document.getElementById("budget-value").textContent = formatRubles(detail.budgetKop);
+            document.getElementById("spent-value").textContent = formatRubles(detail.spentKop);
+            document.getElementById("remaining-value").textContent = formatRubles(detail.remainingKop);
+            updateBudgetProgress(detail);
 
-        const overBanner = document.getElementById("overbudget-warning");
-        if (detail.overKop && detail.overKop !== "0") {
-            overBanner.hidden = false;
-            overBanner.textContent = `Расходы превышают бюджет на ${formatRubles(detail.overKop)}`;
-        } else {
-            overBanner.hidden = true;
-            overBanner.textContent = "";
+            const overBanner = document.getElementById("overbudget-warning");
+            if (detail.overKop && detail.overKop !== "0") {
+                overBanner.hidden = false;
+                overBanner.textContent = `Расходы превышают бюджет на ${formatRubles(detail.overKop)}`;
+            } else {
+                overBanner.hidden = true;
+                overBanner.textContent = "";
+            }
+            allExpenses = detail.expenses || [];
+            renderPlaces(detail.places);
+            renderExpenses(allExpenses);
+        } catch {
+            showStatusError("Не удалось загрузить поездку");
+        } finally {
+            if (detailLoading) {
+                detailLoading.hidden = true;
+            }
         }
-        allExpenses = detail.expenses || [];
-        renderPlaces(detail.places);
-        renderExpenses(allExpenses);
     }
 
     const deleteTripBtn = document.getElementById("delete-trip-btn");
     if (deleteTripBtn) {
-        deleteTripBtn.addEventListener("click", async () => {
+        deleteTripBtn.addEventListener("click", () => {
             const title = document.getElementById("trip-title")?.textContent || "";
-            if (!window.confirm(`Удалить поездку «${title}» и все её места и расходы?`)) {
-                return;
-            }
-            try {
-                const resp = await fetch(`/api/v1/trips/${tripId}`, {
-                    method: "DELETE",
-                    credentials: "same-origin",
-                    headers: {
-                        "X-CSRFToken": getCsrfToken(),
-                        "Idempotency-Key": generateIdempotencyKey(),
-                    },
-                });
-                if (resp.ok) {
+            openDeleteDialog({
+                title: `Удалить поездку «${title}»?`,
+                text: "Поездка, её места и расходы будут удалены",
+                url: `/api/v1/trips/${tripId}`,
+                trigger: deleteTripBtn,
+                onSuccess: () => {
                     window.location.assign("/trips/");
-                } else {
-                    showStatusError("Не удалось удалить поездку. Повторите попытку.");
-                }
-            } catch {
-                showStatusError("Результат удаления неизвестен. Повторите запрос.");
-            }
+                },
+            });
         });
     }
 

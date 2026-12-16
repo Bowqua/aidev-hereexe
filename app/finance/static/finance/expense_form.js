@@ -13,12 +13,51 @@ function parseExpenseRubles(raw) {
     return { ok: true, value: kop.toString() };
 }
 
+function formatRubles(kopBigInt) {
+    const neg = kopBigInt < 0n;
+    const digits = (neg ? -kopBigInt : kopBigInt).toString().padStart(3, "0");
+    const whole = digits.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+    const frac = digits.slice(-2);
+    return `${neg ? "−" : ""}${whole},${frac}\u00a0₽`;
+}
+
 const form = document.getElementById("expense-form");
 if (form) {
     const cancelBtn = document.getElementById("expense-cancel");
     const submitBtn = document.getElementById("expense-submit");
     const statusBanner = document.getElementById("form-status");
+    const overbudgetWarning = document.getElementById("expense-overbudget-warning");
     const dirtyGuard = attachDirtyGuard(form, cancelBtn, form.dataset.cancelUrl || "/trips/");
+
+    const rawBudget = form.dataset.budgetKop;
+    const hasBudget = rawBudget !== undefined && rawBudget !== "";
+    const budgetKop = hasBudget ? BigInt(rawBudget) : null;
+    const spentKop = BigInt(form.dataset.spentKop || "0");
+    const originalAmountKop = BigInt(form.dataset.originalAmountKop || "0");
+
+    function updateOverbudgetPreview() {
+        if (!overbudgetWarning || budgetKop === null) {
+            return;
+        }
+        const parsed = parseExpenseRubles(form.amountRub.value);
+        if (!parsed.ok) {
+            overbudgetWarning.hidden = true;
+            overbudgetWarning.textContent = "";
+            return;
+        }
+        const projectedSpent = spentKop - originalAmountKop + BigInt(parsed.value);
+        if (projectedSpent > budgetKop) {
+            const over = projectedSpent - budgetKop;
+            overbudgetWarning.hidden = false;
+            overbudgetWarning.textContent = `Расходы превысят бюджет на ${formatRubles(over)} (итого ${formatRubles(projectedSpent)})`;
+        } else {
+            overbudgetWarning.hidden = true;
+            overbudgetWarning.textContent = "";
+        }
+    }
+
+    form.amountRub.addEventListener("input", updateOverbudgetPreview);
+    updateOverbudgetPreview();
 
     let currentKey = generateIdempotencyKey();
     let lastPayloadJson = "";

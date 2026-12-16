@@ -33,6 +33,14 @@ def _parse_uuid(raw_id: str) -> UUID | None:
         return None
 
 
+def _trip_owner_error(actor_id, trip_id):
+    try:
+        require_owned_trip(actor_id, trip_id)
+    except TripNotFound:
+        return api_error(404, "trip_not_found", "Поездка не найдена")
+    return None
+
+
 def _format_rubles_input(kop: int | None) -> str:
     if kop is None:
         return ""
@@ -77,6 +85,9 @@ def trip_budget_api(request, actor_id, trip_id):
     parsed_trip = _parse_uuid(trip_id)
     if parsed_trip is None:
         return api_error(404, "trip_not_found", "Поездка не найдена")
+    owner_error = _trip_owner_error(actor_id, parsed_trip)
+    if owner_error is not None:
+        return owner_error
 
     data = json_object(request)
     if data is None:
@@ -111,12 +122,17 @@ def expense_create_page(request, trip_id):
     except TripNotFound as exc:
         raise Http404("Поездка не найдена") from exc
 
+    trip = Trip.objects.get(pk=parsed_trip)
+    snap = finance_snapshot(trip.pk, trip.budget_kop_int)
     return render(
         request,
         "finance/expense_form.html",
         {
             "page_title": "Добавить расход",
             "categories": EXPENSE_CATEGORIES,
+            "budget_kop": "" if trip.budget_kop_int is None else str(trip.budget_kop_int),
+            "spent_kop": snap["spentKop"],
+            "original_amount_kop": "0",
             "cancel_url": f"/trips/{parsed_trip}/",
             "submit_url": f"/api/v1/trips/{parsed_trip}/expenses",
             "submit_method": "POST",
@@ -146,6 +162,8 @@ def expense_edit_page(request, trip_id, expense_id):
     if expense is None:
         raise Http404("Расход не найден")
 
+    trip = Trip.objects.get(pk=parsed_trip)
+    snap = finance_snapshot(trip.pk, trip.budget_kop_int)
     return render(
         request,
         "finance/expense_form.html",
@@ -154,6 +172,9 @@ def expense_edit_page(request, trip_id, expense_id):
             "expense": expense,
             "amount_rub": _format_rubles_input(expense.amount_kop),
             "categories": EXPENSE_CATEGORIES,
+            "budget_kop": "" if trip.budget_kop_int is None else str(trip.budget_kop_int),
+            "spent_kop": snap["spentKop"],
+            "original_amount_kop": str(expense.amount_kop),
             "cancel_url": f"/trips/{parsed_trip}/",
             "submit_url": f"/api/v1/trips/{parsed_trip}/expenses/{expense.pk}",
             "submit_method": "PATCH",
@@ -166,6 +187,9 @@ def expenses_collection_api(request, actor_id, trip_id):
     parsed_trip = _parse_uuid(trip_id)
     if parsed_trip is None:
         return api_error(404, "trip_not_found", "Поездка не найдена")
+    owner_error = _trip_owner_error(actor_id, parsed_trip)
+    if owner_error is not None:
+        return owner_error
 
     data = json_object(request)
     if data is None:
@@ -188,6 +212,9 @@ def expense_item_api(request, actor_id, trip_id, expense_id):
     parsed_trip = _parse_uuid(trip_id)
     if parsed_trip is None:
         return api_error(404, "trip_not_found", "Поездка не найдена")
+    owner_error = _trip_owner_error(actor_id, parsed_trip)
+    if owner_error is not None:
+        return owner_error
     parsed_expense = _parse_uuid(expense_id)
     if parsed_expense is None:
         return api_error(404, "expense_not_found", "Расход не найден")

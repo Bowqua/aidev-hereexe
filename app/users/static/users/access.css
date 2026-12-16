@@ -1839,6 +1839,74 @@ textarea[aria-invalid="true"] {
     }
 }
 
+/* =========================================================
+   Accessible Modals & Mobile Menu
+   ========================================================= */
+.app-dialog {
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 16px;
+    background: #121216;
+    color: var(--color-almost-white);
+    width: min(92vw, 440px);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+}
+
+.app-dialog::backdrop {
+    background: rgba(5, 5, 10, 0.74);
+    backdrop-filter: blur(6px);
+}
+
+.app-dialog__body {
+    display: grid;
+    gap: 14px;
+    padding: 24px;
+}
+
+.app-dialog__title {
+    font-family: var(--font-whyte-inktrap);
+    font-size: 19px;
+    font-weight: 500;
+    color: var(--color-almost-white);
+}
+
+.app-dialog__text {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--color-steel);
+}
+
+.app-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 6px;
+}
+
+.mobile-menu-toggle {
+    display: none;
+}
+
+@media (max-width: 720px) {
+    .mobile-menu-toggle {
+        display: inline-flex;
+    }
+
+    .nav-links {
+        display: none;
+    }
+
+    .nav-links.nav-links--open {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        order: 3;
+        padding-top: 8px;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
         transition: none !important;

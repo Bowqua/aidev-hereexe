@@ -90,8 +90,9 @@
         </main>
     </div>
 
+    {% include "partials/unsaved_changes_dialog.html" %}
     {% include "users/footer.html" %}
 </div>
-<script type="module" src="{% static 'users/access.js' %}?v=4"></script>
-<script type="module" src="{% static 'itinerary/place_form.js' %}?v=3"></script>
+<script type="module" src="{% static 'users/access.js' %}?v=5"></script>
+<script type="module" src="{% static 'itinerary/place_form.js' %}?v=4"></script>
 {% endblock %}

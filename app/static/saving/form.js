@@ -38,10 +38,57 @@ export function attachDirtyGuard(form, cancelButton, cancelHref) {
     };
     window.addEventListener("beforeunload", beforeUnloadHandler);
 
+    const unsavedDialog = document.getElementById("unsaved-changes-dialog");
+    const stayBtn = document.getElementById("unsaved-stay-btn");
+    const leaveBtn = document.getElementById("unsaved-leave-btn");
+    let pendingLeaveHref = cancelHref;
+
+    function openUnsavedDialog(targetHref) {
+        pendingLeaveHref = targetHref || cancelHref;
+        if (unsavedDialog && typeof unsavedDialog.showModal === "function") {
+            unsavedDialog.showModal();
+            stayBtn?.focus();
+            return;
+        }
+        if (window.confirm("Есть несохранённые изменения. Выйти без сохранения?")) {
+            dirty = false;
+            window.location.assign(pendingLeaveHref);
+        }
+    }
+
+    function closeUnsavedDialog() {
+        if (unsavedDialog && unsavedDialog.open) {
+            unsavedDialog.close();
+        }
+        const firstField = form.querySelector("input:not([type='hidden']), select, textarea");
+        firstField?.focus();
+    }
+
+    if (unsavedDialog) {
+        stayBtn?.addEventListener("click", closeUnsavedDialog);
+        leaveBtn?.addEventListener("click", () => {
+            dirty = false;
+            if (unsavedDialog.open) {
+                unsavedDialog.close();
+            }
+            window.location.assign(pendingLeaveHref);
+        });
+        unsavedDialog.addEventListener("click", (event) => {
+            if (event.target === unsavedDialog) {
+                closeUnsavedDialog();
+            }
+        });
+        unsavedDialog.addEventListener("cancel", (event) => {
+            event.preventDefault();
+            closeUnsavedDialog();
+        });
+    }
+
     if (cancelButton) {
         cancelButton.addEventListener("click", (event) => {
             event.preventDefault();
-            if (dirty && !window.confirm("Есть несохранённые изменения. Выйти без сохранения?")) {
+            if (dirty) {
+                openUnsavedDialog(cancelHref);
                 return;
             }
             dirty = false;

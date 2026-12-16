@@ -14,12 +14,14 @@
         <div class="frosted-nav__inner">
             <a class="brand-link" href="/">{% include "users/brand.html" %}</a>
 
-            <nav class="nav-links" aria-label="Основная навигация">
+            <nav class="nav-links" id="primary-nav" aria-label="Основная навигация">
+                <a class="nav-link" href="{% url 'welcome-page' %}">Главная</a>
                 <a class="nav-link nav-link--active" href="/trips/" aria-current="page">Мои поездки</a>
                 <a class="nav-link" href="/trips/new/">Новая поездка</a>
             </nav>
 
             <div class="header-tools">
+                <button class="action-outline-btn mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Меню</button>
                 <label class="header-search">
                     <span class="header-search__icon" aria-hidden="true">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
@@ -43,6 +45,7 @@
             <div class="terminal-hero__copy">
                 <p class="terminal-eyebrow" id="hero-today">Планировщик путешествий</p>
                 <h1 class="stamped-heading">Мои поездки</h1>
+                <p class="terminal-hero__desc" id="trips-count"></p>
             </div>
 
             <div class="terminal-hero__controls">
@@ -88,7 +91,7 @@
                     <h2>Реестр маршрутов</h2>
                     <span class="terminal-card__tag">DIRECT</span>
                 </div>
-                <p class="form-banner" id="trips-status">Загрузка поездок…</p>
+                <p class="form-banner" id="trips-status">Загружаем поездки…</p>
                 <div id="trips-list"></div>
             </section>
 
@@ -106,6 +109,6 @@
 
     {% include "users/footer.html" %}
 </div>
-<script type="module" src="{% static 'users/access.js' %}?v=4"></script>
-<script type="module" src="{% static 'viewer/trips_list.js' %}?v=6"></script>
+<script type="module" src="{% static 'users/access.js' %}?v=5"></script>
+<script type="module" src="{% static 'viewer/trips_list.js' %}?v=7"></script>
 {% endblock %}
