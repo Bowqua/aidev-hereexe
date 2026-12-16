@@ -1890,8 +1890,13 @@ textarea[aria-invalid="true"] {
 }
 
 @media (max-width: 720px) {
+    .frosted-nav__inner {
+        flex-wrap: wrap;
+    }
+
     .mobile-menu-toggle {
         display: inline-flex;
+        min-height: 44px;
     }
 
     .nav-links {
@@ -1904,6 +1909,13 @@ textarea[aria-invalid="true"] {
         width: 100%;
         order: 3;
         padding-top: 8px;
+    }
+
+    .action-outline-btn,
+    .btn-sm,
+    .btn-xs {
+        min-height: 44px;
+        min-width: 44px;
     }
 }
 

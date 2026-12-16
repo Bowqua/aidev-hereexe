@@ -96,6 +96,25 @@ export function attachDirtyGuard(form, cancelButton, cancelHref) {
         });
     }
 
+    document.addEventListener("click", (event) => {
+        if (!dirty || event.defaultPrevented || event.button !== 0) {
+            return;
+        }
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+            return;
+        }
+        const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+        if (!link || (link.target && link.target !== "_self") || link.hasAttribute("download")) {
+            return;
+        }
+        const rawHref = link.getAttribute("href") || "";
+        if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("javascript:")) {
+            return;
+        }
+        event.preventDefault();
+        openUnsavedDialog(link.href);
+    });
+
     return {
         isDirty: () => dirty,
         clear: () => {

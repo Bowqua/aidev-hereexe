@@ -71,6 +71,16 @@ def _handle_time_or_validation_error(exc: Exception):
     raise exc
 
 
+def _timezone_choices(selected_tz: str | None = None) -> list[str]:
+    zones = {
+        tz for tz in available_timezones() if "/" in tz and not tz.startswith("Etc/")
+    }
+    zones.add("UTC")
+    if selected_tz:
+        zones.add(selected_tz)
+    return sorted(zones)
+
+
 @require_GET
 @never_cache
 def place_create_page(request, trip_id):
@@ -89,7 +99,7 @@ def place_create_page(request, trip_id):
         raise Http404("Поездка не найдена") from exc
 
     trip = Trip.objects.get(pk=parsed_trip)
-    timezones = sorted(tz for tz in available_timezones() if "/" in tz and not tz.startswith("Etc/"))
+    timezones = _timezone_choices("Europe/London")
     return render(
         request,
         "itinerary/place_form.html",
@@ -164,7 +174,7 @@ def place_edit_page(request, trip_id, place_id):
         raise Http404("Место не найдено")
 
     trip = Trip.objects.get(pk=parsed_trip)
-    timezones = sorted(tz for tz in available_timezones() if "/" in tz and not tz.startswith("Etc/"))
+    timezones = _timezone_choices(place.timezone)
     return render(
         request,
         "itinerary/place_form.html",

@@ -5,7 +5,7 @@
 {% block body_class %}page-app{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'users/access.css' %}?v=7">
+<link rel="stylesheet" href="{% static 'users/access.css' %}?v=9">
 {% endblock %}
 
 {% block content %}
@@ -89,7 +89,7 @@
             <section class="terminal-card" aria-label="Список поездок">
                 <div class="terminal-card__header">
                     <h2>Реестр маршрутов</h2>
-                    <span class="terminal-card__tag">DIRECT</span>
+                    <span class="terminal-card__tag">СПИСОК</span>
                 </div>
                 <p class="form-banner" id="trips-status">Загружаем поездки…</p>
                 <div id="trips-list"></div>
@@ -98,10 +98,10 @@
             <aside class="terminal-card terminal-card--sticky" aria-label="Краткий просмотр маршрута">
                 <div class="terminal-card__header">
                     <h2>Краткий просмотр</h2>
-                    <span class="terminal-card__tag">PASS</span>
+                    <span class="terminal-card__tag">СВОДКА</span>
                 </div>
                 <div id="trip-preview">
-                    <p class="empty-state">Выберите поездку и нажмите «Кратко», чтобы увидеть маршрут</p>
+                    <p class="empty-state">Выберите поездку для краткого просмотра</p>
                 </div>
             </aside>
         </main>
@@ -109,6 +109,6 @@
 
     {% include "users/footer.html" %}
 </div>
-<script type="module" src="{% static 'users/access.js' %}?v=5"></script>
-<script type="module" src="{% static 'viewer/trips_list.js' %}?v=7"></script>
+<script type="module" src="{% static 'users/access.js' %}?v=6"></script>
+<script type="module" src="{% static 'viewer/trips_list.js' %}?v=8"></script>
 {% endblock %}

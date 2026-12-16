@@ -155,17 +155,36 @@ function updateSummaryBar(trips) {
     }
 }
 
+function resetPreview() {
+    if (!previewEl) return;
+    selectedPreviewId = null;
+    previewEl.textContent = "";
+    const empty = document.createElement("p");
+    empty.className = "empty-state";
+    empty.textContent = "Выберите поездку для краткого просмотра";
+    previewEl.appendChild(empty);
+}
+
 async function loadPreview(tripId) {
     if (!previewEl) return;
     selectedPreviewId = tripId;
     previewEl.hidden = false;
-    previewEl.textContent = "Загрузка маршрута…";
+    previewEl.textContent = "Загружаем поездку…";
     try {
         const resp = await fetch(`/api/v1/trips/${tripId}?viewerTz=${encodeURIComponent(viewerTz)}`, {
             credentials: "same-origin",
         });
         if (!resp.ok) {
-            previewEl.textContent = "Не удалось загрузить краткий просмотр.";
+            previewEl.textContent = "";
+            const err = document.createElement("p");
+            err.className = "form-banner form-banner--error";
+            err.textContent = "Не удалось загрузить краткий просмотр";
+            const retryBtn = document.createElement("button");
+            retryBtn.type = "button";
+            retryBtn.className = "secondary-button btn-xs";
+            retryBtn.textContent = "Повторить";
+            retryBtn.addEventListener("click", () => loadPreview(tripId));
+            previewEl.append(err, retryBtn);
             return;
         }
         const detail = await resp.json();
@@ -179,7 +198,7 @@ async function loadPreview(tripId) {
 
         const dates = document.createElement("p");
         dates.className = "ticket-row__sub";
-        dates.textContent = `${formatDateRu(detail.startDate)}–${formatDateRu(detail.endDate)} · Расходы: ${formatRubles(detail.spentKop)}`;
+        dates.textContent = `${formatDateRu(detail.startDate)}–${formatDateRu(detail.endDate)} · Расходы: ${formatRubles(detail.spentKop)} · Остаток: ${formatRubles(detail.remainingKop)}`;
 
         summaryHead.append(tripName, dates);
         previewEl.appendChild(summaryHead);
@@ -188,13 +207,13 @@ async function loadPreview(tripId) {
         if (places.length === 0) {
             const empty = document.createElement("p");
             empty.className = "empty-state";
-            empty.textContent = "В маршруте этой поездки пока нет мест";
+            empty.textContent = "В маршруте пока нет мест";
             previewEl.appendChild(empty);
         } else {
             const rail = document.createElement("div");
             rail.className = "itinerary-rail";
 
-            for (const place of places) {
+            for (const place of places.slice(0, 2)) {
                 const node = document.createElement("div");
                 node.className = "itinerary-node";
 
@@ -210,16 +229,28 @@ async function loadPreview(tripId) {
                 title.textContent = `${formatShortDayRu(place.date)} — ${place.title}`;
 
                 const v = place.visit || {};
-                const userEnd = v.userEndTime ? `–${v.userEndTime}` : "";
+                const userDate = v.userStartDate && v.userStartDate !== place.date ? `${formatDateRu(v.userStartDate)} ` : "";
+                let userEnd = "";
+                if (v.userEndTime) {
+                    const userEndDate = v.userEndDate && v.userEndDate !== v.userStartDate ? `${formatDateRu(v.userEndDate)} ` : "";
+                    userEnd = `–${userEndDate}${v.userEndTime}`;
+                }
+                const localEnd = place.endTime ? `–${place.endTime}` : "";
                 const meta = document.createElement("p");
                 meta.className = "itinerary-node__meta";
-                meta.textContent = `${v.userStartTime || place.startTime}${userEnd} · ${place.timeZone}`;
+                meta.textContent = `${userDate}${v.userStartTime || place.startTime}${userEnd} (${place.startTime}${localEnd}, ${place.timeZone})`;
 
                 body.append(title, meta);
                 node.append(dot, body);
                 rail.appendChild(node);
             }
             previewEl.appendChild(rail);
+            if (places.length > 2) {
+                const more = document.createElement("p");
+                more.className = "ticket-row__sub";
+                more.textContent = `Всего мест в маршруте: ${places.length}`;
+                previewEl.appendChild(more);
+            }
         }
 
         const footer = document.createElement("div");
@@ -229,15 +260,34 @@ async function loadPreview(tripId) {
         budgetText.className = "ticket-row__sub";
         budgetText.textContent = `Бюджет: ${formatRubles(detail.budgetKop)}`;
 
+        const footerActions = document.createElement("div");
+        footerActions.className = "ticket-row__actions";
+
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "secondary-button btn-xs";
+        closeBtn.textContent = "Закрыть";
+        closeBtn.addEventListener("click", resetPreview);
+
         const openLink = document.createElement("a");
         openLink.className = "primary-button btn-xs";
         openLink.href = `/trips/${detail.id}/`;
         openLink.textContent = "Открыть поездку";
 
-        footer.append(budgetText, openLink);
+        footerActions.append(closeBtn, openLink);
+        footer.append(budgetText, footerActions);
         previewEl.appendChild(footer);
     } catch {
-        previewEl.textContent = "Не удалось загрузить краткий просмотр.";
+        previewEl.textContent = "";
+        const err = document.createElement("p");
+        err.className = "form-banner form-banner--error";
+        err.textContent = "Не удалось загрузить краткий просмотр";
+        const retryBtn = document.createElement("button");
+        retryBtn.type = "button";
+        retryBtn.className = "secondary-button btn-xs";
+        retryBtn.textContent = "Повторить";
+        retryBtn.addEventListener("click", () => loadPreview(tripId));
+        previewEl.append(err, retryBtn);
     }
 }
 
@@ -392,7 +442,6 @@ function wireControls() {
             activeStatusFilter = btn.dataset.statusFilter || "all";
             document.querySelectorAll("[data-status-filter]").forEach((b) => {
                 b.classList.toggle("filter-chip--active", b === btn);
-                b.classList.toggle("filter-pill--active", b === btn);
             });
             renderTripsList();
         });
@@ -403,36 +452,54 @@ function wireControls() {
             quickMode = btn.dataset.quickMode || "all";
             document.querySelectorAll("[data-quick-mode]").forEach((b) => {
                 b.classList.toggle("segmented-bar__btn--active", b === btn);
-                b.classList.toggle("segmented-pill__btn--active", b === btn);
             });
             renderTripsList();
         });
     });
 }
 
+let controlsWired = false;
+
+function showTripsLoadError() {
+    if (!statusEl) return;
+    statusEl.hidden = false;
+    statusEl.textContent = "";
+    const msg = document.createElement("span");
+    msg.textContent = "Не удалось загрузить поездки";
+    const retryBtn = document.createElement("button");
+    retryBtn.type = "button";
+    retryBtn.className = "secondary-button btn-xs";
+    retryBtn.style.marginLeft = "12px";
+    retryBtn.textContent = "Повторить";
+    retryBtn.addEventListener("click", loadTrips);
+    statusEl.append(msg, retryBtn);
+}
+
 async function loadTrips() {
     setHeroToday();
-    wireControls();
+    if (!controlsWired) {
+        wireControls();
+        controlsWired = true;
+    }
     if (!listEl || !statusEl) {
         return;
     }
+    statusEl.hidden = false;
+    statusEl.textContent = "Загружаем поездки…";
     try {
         const resp = await fetch(`/api/v1/trips?viewerTz=${encodeURIComponent(viewerTz)}`, {
             credentials: "same-origin",
         });
         if (!resp.ok) {
-            statusEl.textContent = "Не удалось загрузить список поездок.";
+            showTripsLoadError();
             return;
         }
         const data = await resp.json();
         allTrips = data.trips || [];
         updateSummaryBar(allTrips);
         renderTripsList();
-        if (allTrips.length > 0 && !selectedPreviewId) {
-            loadPreview(allTrips[0].id);
-        }
     } catch {
-        statusEl.textContent = "Не удалось загрузить список поездок.";
+        showTripsLoadError();
     }
 }
 

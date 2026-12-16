@@ -94,6 +94,7 @@ if (form) {
             result.networkError || result.status === 409
                 ? "Результат сохранения неизвестен. Повторите запрос"
                 : "Не удалось сохранить. Введённые данные сохранены в форме";
+        submitBtn.textContent = "Повторить";
     }
 
     clearBtn.addEventListener("click", () => {

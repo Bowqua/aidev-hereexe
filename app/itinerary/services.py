@@ -208,9 +208,8 @@ def _russian_title_key(title: str) -> str:
     return title.casefold().replace("ё", "е")
 
 
-def ordered_places(trip_ref, viewer_tz: ZoneInfo) -> list[dict]:
-    places = list(Place.objects.filter(trip_id=trip_ref.id))
-    if trip_ref.manual_order:
+def _sort_places(places: list[Place], manual_order: bool) -> None:
+    if manual_order:
         places.sort(
             key=lambda p: (
                 p.position is None,
@@ -222,6 +221,11 @@ def ordered_places(trip_ref, viewer_tz: ZoneInfo) -> list[dict]:
         )
     else:
         places.sort(key=lambda p: (p.start_at_utc, _russian_title_key(p.title), str(p.pk)))
+
+
+def ordered_places(trip_ref, viewer_tz: ZoneInfo) -> list[dict]:
+    places = list(Place.objects.filter(trip_id=trip_ref.id))
+    _sort_places(places, trip_ref.manual_order)
 
     result: list[dict] = []
     for place in places:
@@ -336,18 +340,7 @@ def move_place(actor_id: UUID, trip_id: UUID, place_id: UUID, direction: str) ->
 
     ref = require_owned_trip(actor_id, trip_id, for_write=True)
     places = list(Place.objects.select_for_update().filter(trip_id=ref.id))
-    if ref.manual_order:
-        places.sort(
-            key=lambda p: (
-                p.position is None,
-                p.position or 0,
-                p.start_at_utc,
-                p.title.casefold(),
-                str(p.pk),
-            )
-        )
-    else:
-        places.sort(key=lambda p: (p.start_at_utc, p.title.casefold(), str(p.pk)))
+    _sort_places(places, ref.manual_order)
 
     idx = next((i for i, p in enumerate(places) if p.pk == place_id), None)
     if idx is None:

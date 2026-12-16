@@ -2,7 +2,7 @@ import uuid
 
 from django.conf import settings
 from django.db import models
-from django.db.models import F, Q
+from django.db.models import F, Func, Q
 
 
 class UnboundedDecimalField(models.Field):
@@ -46,6 +46,11 @@ class Trip(models.Model):
             models.CheckConstraint(
                 condition=Q(budget_kop__isnull=True) | Q(budget_kop__gte=0),
                 name="trips_budget_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=Q(budget_kop__isnull=True)
+                | Q(budget_kop=Func(F("budget_kop"), function="TRUNC")),
+                name="trips_budget_integer",
             ),
         ]
 

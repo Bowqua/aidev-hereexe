@@ -44,7 +44,7 @@ def validate_expense_input(payload: dict) -> dict:
 
     raw_amount = payload.get("amountKop")
     amount_kop = None
-    if isinstance(raw_amount, str) and _AMOUNT_RE.match(raw_amount):
+    if isinstance(raw_amount, str) and len(raw_amount) <= 10 and _AMOUNT_RE.match(raw_amount):
         parsed = int(raw_amount)
         if 1 <= parsed <= MAX_EXPENSE_KOP:
             amount_kop = parsed

@@ -39,17 +39,18 @@ def _trip_list_sort_key(item: dict):
 
 
 def list_trips(actor_id: UUID, viewer_tz: ZoneInfo) -> list[dict]:
-    today = datetime.now(viewer_tz).date()
-    trips = list(
-        Trip.objects.filter(owner_id=actor_id).values(
-            "id",
-            "title",
-            "start_date",
-            "end_date",
-            "budget_kop",
+    with _consistent_read():
+        today = datetime.now(viewer_tz).date()
+        trips = list(
+            Trip.objects.filter(owner_id=actor_id).values(
+                "id",
+                "title",
+                "start_date",
+                "end_date",
+                "budget_kop",
+            )
         )
-    )
-    spent_by_trip = list_finance([row["id"] for row in trips])
+        spent_by_trip = list_finance([row["id"] for row in trips])
     items = []
     for row in trips:
         budget_kop = None if row["budget_kop"] is None else int(row["budget_kop"])

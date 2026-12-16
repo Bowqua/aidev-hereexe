@@ -67,6 +67,10 @@ def login_page(request):
     )
 
 
+class DemoAccountConflict(Exception):
+    pass
+
+
 @auth_post
 def register(request):
     data = json_object(request)
@@ -81,6 +85,9 @@ def register(request):
         if "email" in fields:
             return api_error(422, "invalid_email", fields["email"], fields)
         return api_error(422, "password_too_short", fields["password"], fields)
+
+    if settings.DEMO_LOGIN_ENABLED and email == normalize_email(settings.DEMO_USER_EMAIL):
+        return api_error(422, "email_taken", EMAIL_TAKEN, {"email": EMAIL_TAKEN})
 
     try:
         with transaction.atomic():
@@ -127,15 +134,19 @@ def _ensure_demo_user():
 
     demo_email = normalize_email(settings.DEMO_USER_EMAIL)
     with transaction.atomic():
-        demo_user = User.objects.filter(email=demo_email).first()
+        demo_user = User.objects.select_for_update().filter(email=demo_email).first()
         if demo_user is None:
             try:
                 with transaction.atomic():
                     demo_user = User(email=demo_email)
                     demo_user.set_unusable_password()
                     demo_user.save()
+                demo_user = User.objects.select_for_update().get(pk=demo_user.pk)
             except IntegrityError:
-                demo_user = User.objects.get(email=demo_email)
+                demo_user = User.objects.select_for_update().get(email=demo_email)
+
+        if demo_user.has_usable_password():
+            raise DemoAccountConflict
 
         if Trip.objects.filter(owner_id=demo_user.pk).exists():
             return demo_user
@@ -192,7 +203,14 @@ def demo_login(request):
     if not settings.DEMO_LOGIN_ENABLED:
         return api_error(404, "demo_disabled", "Демо-режим отключён")
 
-    user = _ensure_demo_user()
+    try:
+        user = _ensure_demo_user()
+    except DemoAccountConflict:
+        return api_error(
+            409,
+            "demo_account_conflict",
+            "Демо-вход недоступен: указанный email занят обычной учётной записью",
+        )
     start_session(request, user, backend="django.contrib.auth.backends.ModelBackend")
     return JsonResponse({"id": user.pk, "redirect": "/trips/"})
 

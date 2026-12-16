@@ -191,14 +191,3 @@ if (menuToggle && primaryNav) {
         menuToggle.textContent = isOpen ? "Закрыть" : "Меню";
     });
 }
-
-const coordEl = document.querySelector("[data-live-coords]");
-if (coordEl && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    let lat = 55.7558;
-    let lon = 37.6173;
-    window.setInterval(() => {
-        lat += (Math.random() - 0.48) * 0.0004;
-        lon += (Math.random() - 0.48) * 0.0006;
-        coordEl.textContent = `${lat.toFixed(4)}° N,  ${lon.toFixed(4)}° E`;
-    }, 2800);
-}

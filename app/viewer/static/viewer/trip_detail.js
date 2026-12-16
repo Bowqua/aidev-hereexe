@@ -189,19 +189,33 @@ if (root) {
         });
     }
 
-    function showStatusError(msg) {
-        if (detailStatus) {
-            detailStatus.hidden = false;
-            detailStatus.textContent = msg;
+    function showStatusError(msg, onRetry = null) {
+        if (!detailStatus) {
+            return;
+        }
+        detailStatus.hidden = false;
+        detailStatus.textContent = "";
+        const text = document.createElement("span");
+        text.textContent = msg;
+        detailStatus.appendChild(text);
+        if (typeof onRetry === "function") {
+            const retryBtn = document.createElement("button");
+            retryBtn.type = "button";
+            retryBtn.className = "secondary-button btn-xs";
+            retryBtn.style.marginLeft = "12px";
+            retryBtn.textContent = "Повторить";
+            retryBtn.addEventListener("click", onRetry);
+            detailStatus.appendChild(retryBtn);
         }
     }
 
-    async function sendAction(url, method, payload = null) {
+    async function sendAction(url, method, payload = null, existingKey = null) {
         if (detailStatus) {
             detailStatus.hidden = true;
             detailStatus.textContent = "";
         }
-        const key = generateIdempotencyKey();
+        const key = existingKey || generateIdempotencyKey();
+        const retry = () => sendAction(url, method, payload, key);
         try {
             const resp = await fetch(url, {
                 method,
@@ -216,10 +230,10 @@ if (root) {
             if (resp.ok) {
                 await loadDetail();
             } else {
-                showStatusError("Не удалось выполнить действие. Повторите попытку.");
+                showStatusError("Не удалось выполнить действие. Повторите попытку", retry);
             }
         } catch {
-            showStatusError("Результат сохранения неизвестен. Повторите запрос.");
+            showStatusError("Результат сохранения неизвестен. Повторите запрос", retry);
         }
     }
 
@@ -259,7 +273,14 @@ if (root) {
 
             const v = place.visit;
             const userDate = v.userStartDate !== place.date ? `${formatDateRu(v.userStartDate)} ` : "";
-            const userEnd = v.userEndTime ? `–${v.userEndTime}` : "";
+            let userEnd = "";
+            if (v.userEndTime) {
+                const userEndDate =
+                    v.userEndDate && v.userEndDate !== v.userStartDate
+                        ? `${formatDateRu(v.userEndDate)} `
+                        : "";
+                userEnd = `–${userEndDate}${v.userEndTime}`;
+            }
             const localEnd = place.endTime ? `–${place.endTime}` : "";
 
             // Left: Icon + Place title + User time
@@ -471,14 +492,17 @@ if (root) {
         const pctEl = document.getElementById("budget-progress-pct");
         const remainingEl = document.getElementById("remaining-value");
 
-        const budgetNum = detail.budgetKop !== null && detail.budgetKop !== undefined ? Number(detail.budgetKop) : 0;
-        const spentNum = detail.spentKop ? Number(detail.spentKop) : 0;
+        const hasBudget = detail.budgetKop !== null && detail.budgetKop !== undefined;
+        const budgetKop = hasBudget ? BigInt(detail.budgetKop) : null;
+        const spentKop = detail.spentKop ? BigInt(detail.spentKop) : 0n;
         const isOver = Boolean(detail.overKop && detail.overKop !== "0");
 
         if (remainingEl) {
             remainingEl.classList.remove("journey-metric__value--ok", "journey-metric__value--over");
-            if (budgetNum > 0) {
-                remainingEl.classList.add(isOver ? "journey-metric__value--over" : "journey-metric__value--ok");
+            if (isOver) {
+                remainingEl.classList.add("journey-metric__value--over");
+            } else if (hasBudget) {
+                remainingEl.classList.add("journey-metric__value--ok");
             }
         }
 
@@ -486,8 +510,8 @@ if (root) {
             return;
         }
 
-        if (budgetNum > 0) {
-            const rawPct = Math.round((spentNum / budgetNum) * 100);
+        if (budgetKop !== null && budgetKop > 0n) {
+            const rawPct = Number((spentKop * 100n + budgetKop / 2n) / budgetKop);
             const clampedPct = Math.min(100, Math.max(0, rawPct));
             progressEl.hidden = false;
             fillEl.style.width = `${clampedPct}%`;
@@ -503,19 +527,22 @@ if (root) {
             activeCategoryFilter = btn.dataset.catFilter || "all";
             document.querySelectorAll("[data-cat-filter]").forEach((b) => {
                 b.classList.toggle("filter-chip--active", b === btn);
-                b.classList.toggle("filter-pill--active", b === btn);
             });
             renderExpenses(allExpenses);
         });
     });
 
     async function loadDetail() {
+        if (detailStatus) {
+            detailStatus.hidden = true;
+            detailStatus.textContent = "";
+        }
         try {
             const resp = await fetch(`/api/v1/trips/${tripId}?viewerTz=${encodeURIComponent(viewerTz)}`, {
                 credentials: "same-origin",
             });
             if (!resp.ok) {
-                showStatusError("Не удалось загрузить поездку");
+                showStatusError("Не удалось загрузить поездку", loadDetail);
                 return;
             }
             const detail = await resp.json();
@@ -536,7 +563,7 @@ if (root) {
             renderPlaces(detail.places);
             renderExpenses(allExpenses);
         } catch {
-            showStatusError("Не удалось загрузить поездку");
+            showStatusError("Не удалось загрузить поездку", loadDetail);
         } finally {
             if (detailLoading) {
                 detailLoading.hidden = true;

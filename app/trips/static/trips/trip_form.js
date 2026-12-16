@@ -119,9 +119,9 @@ if (form) {
         statusBanner.hidden = false;
         if (result.networkError || result.status === 409) {
             statusBanner.textContent = "Результат сохранения неизвестен. Повторите запрос";
-            submitBtn.textContent = "Повторить";
         } else {
             statusBanner.textContent = "Не удалось сохранить. Введённые данные сохранены в форме";
         }
+        submitBtn.textContent = "Повторить";
     });
 }

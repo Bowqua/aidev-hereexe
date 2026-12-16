@@ -5,7 +5,7 @@
 {% block body_class %}page-app{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{% static 'users/access.css' %}?v=7">
+<link rel="stylesheet" href="{% static 'users/access.css' %}?v=9">
 {% endblock %}
 
 {% block content %}
@@ -15,7 +15,7 @@
         <div class="frosted-nav__inner">
             <a class="brand-link" href="/">{% include "users/brand.html" %}</a>
 
-            <nav class="nav-links" aria-label="Навигация по поездке">
+            <nav class="nav-links" id="primary-nav" aria-label="Навигация по поездке">
                 <a class="nav-link" href="/trips/">Мои поездки</a>
                 <a class="nav-link nav-link--active" href="/trips/{{ trip.pk }}/" aria-current="page">{{ trip.title }}</a>
                 <a class="nav-link" href="/trips/{{ trip.pk }}/places/new/">+ Место</a>
@@ -23,6 +23,7 @@
             </nav>
 
             <div class="header-tools">
+                <button class="action-outline-btn mobile-menu-toggle" id="mobile-menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav">Меню</button>
                 <a class="action-outline-btn" href="/trips/">← К моим поездкам</a>
             </div>
         </div>
@@ -133,6 +134,6 @@
 
     {% include "users/footer.html" %}
 </div>
-<script type="module" src="{% static 'users/access.js' %}?v=5"></script>
-<script type="module" src="{% static 'viewer/trip_detail.js' %}?v=5"></script>
+<script type="module" src="{% static 'users/access.js' %}?v=6"></script>
+<script type="module" src="{% static 'viewer/trip_detail.js' %}?v=6"></script>
 {% endblock %}
