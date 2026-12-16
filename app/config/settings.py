@@ -52,3 +52,5 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 CSRF_FAILURE_VIEW = "users.views.csrf_failure"
+DEMO_LOGIN_ENABLED = os.environ.get("LETSGO_DEMO_LOGIN") == "1"
+DEMO_USER_EMAIL = os.environ.get("LETSGO_DEMO_EMAIL", "demo@letsgo.local")

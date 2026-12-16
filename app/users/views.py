@@ -1,12 +1,10 @@
 from datetime import date, time
 import json
-import os
-import secrets
 from zoneinfo import ZoneInfo
 
+from django.conf import settings
 from django.contrib.auth import authenticate, login as start_session, logout as end_session
 from django.db import IntegrityError, transaction
-from django.db.models import Count
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
@@ -53,12 +51,20 @@ def auth_post(view):
 
 @require_GET
 def registration_page(request):
-    return render(request, "users/registration.html")
+    return render(
+        request,
+        "users/registration.html",
+        {"demo_login_enabled": settings.DEMO_LOGIN_ENABLED},
+    )
 
 
 @require_GET
 def login_page(request):
-    return render(request, "users/login.html")
+    return render(
+        request,
+        "users/login.html",
+        {"demo_login_enabled": settings.DEMO_LOGIN_ENABLED},
+    )
 
 
 @auth_post
@@ -93,10 +99,23 @@ def csrf_failure(request, reason=""):
 @require_GET
 @never_cache
 def index(request):
+    try:
+        require_actor(request)
+    except AuthenticationRequired:
+        return redirect("login-page")
+    return redirect("trips-page")
+
+
+@require_GET
+@never_cache
+def welcome_page(request):
     return render(
         request,
         "users/landing.html",
-        {"is_authenticated": request.user.is_authenticated},
+        {
+            "is_authenticated": request.user.is_authenticated,
+            "demo_login_enabled": settings.DEMO_LOGIN_ENABLED,
+        },
     )
 
 
@@ -106,30 +125,21 @@ def _ensure_demo_user():
     from itinerary.timezone_utils import resolve_local_datetime
     from trips.models import Trip
 
-    preferred_email = normalize_email(os.environ.get("LETSGO_DEMO_EMAIL", "traveler@example.com"))
-    preferred = User.objects.filter(email=preferred_email).first()
-    if preferred is not None and Trip.objects.filter(owner_id=preferred.pk).exists():
-        return preferred
-
-    candidate = (
-        User.objects.exclude(email="other@example.com")
-        .annotate(trip_count=Count("trips"))
-        .filter(trip_count__gt=0)
-        .order_by("-trip_count", "pk")
-        .first()
-    )
-    if candidate is not None:
-        return candidate
-
-    if preferred is not None:
-        return preferred
-
-    any_user = User.objects.exclude(email="other@example.com").order_by("pk").first()
-    if any_user is not None:
-        return any_user
-
+    demo_email = normalize_email(settings.DEMO_USER_EMAIL)
     with transaction.atomic():
-        demo_user = User.objects.create_user(preferred_email, secrets.token_urlsafe(16))
+        demo_user = User.objects.filter(email=demo_email).first()
+        if demo_user is None:
+            try:
+                with transaction.atomic():
+                    demo_user = User(email=demo_email)
+                    demo_user.set_unusable_password()
+                    demo_user.save()
+            except IntegrityError:
+                demo_user = User.objects.get(email=demo_email)
+
+        if Trip.objects.filter(owner_id=demo_user.pk).exists():
+            return demo_user
+
         trip = Trip.objects.create(
             owner=demo_user,
             title="Лондон",
@@ -179,10 +189,8 @@ def _ensure_demo_user():
 
 @auth_post
 def demo_login(request):
-    from trips.models import Trip
-
-    if request.user.is_authenticated and Trip.objects.filter(owner_id=request.user.pk).exists():
-        return JsonResponse({"id": request.user.pk, "redirect": "/trips/"})
+    if not settings.DEMO_LOGIN_ENABLED:
+        return api_error(404, "demo_disabled", "Демо-режим отключён")
 
     user = _ensure_demo_user()
     start_session(request, user, backend="django.contrib.auth.backends.ModelBackend")

@@ -17,7 +17,7 @@
         <div class="frosted-nav__inner">
             <a class="brand-link" href="/">{% include "users/brand.html" %}</a>
             <div class="frosted-nav__actions">
-                <a class="action-outline-btn" href="/">← На главную</a>
+                <a class="action-outline-btn" href="{% url 'welcome-page' %}">← На главную</a>
             </div>
         </div>
     </header>
@@ -56,6 +56,7 @@
                 <button class="pill-cta pill-cta--violet pill-cta--full" type="submit">{% block submit_label %}{% endblock %}</button>
             </form>
 
+            {% if demo_login_enabled %}
             <div class="boarding-divider"><span>или</span></div>
 
             <div class="demo-skip-block">
@@ -65,6 +66,7 @@
                 <p class="demo-skip-hint">Сразу открыть готовые поездки в демо-режиме</p>
                 <p class="form-error" data-demo-status role="alert" hidden></p>
             </div>
+            {% endif %}
 
             <div class="boarding-card__footer">
                 {% block alternate_link %}{% endblock %}

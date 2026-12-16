@@ -75,9 +75,11 @@
                     <span>Начать своё путешествие</span>
                     <span class="pill-cta__arrow" aria-hidden="true">→</span>
                 </a>
+                {% if demo_login_enabled %}
                 <button class="pill-cta pill-cta--ghost" type="button" data-demo-login data-demo-url="{% url 'demo-login' %}">
                     <span data-demo-label>Пропустить регистрацию</span>
                 </button>
+                {% endif %}
             </div>
         </section>
     </main>
