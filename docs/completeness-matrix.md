@@ -22,18 +22,18 @@
 
 Допустимые статусы: `готово · требует исправления · не реализовано · не проверено`.
 
-> Примечание: для `ФТ-1`–`ФТ-3` выполнены как интеграционные тесты, так и браузерный прогон (`Э-01`, `Э-02`, `Э-04`). Для `ФТ-4`–`ФТ-33` автоматические проверки покрывают серверную логику, HTTP API и рендер HTML-шаблонов; интерактивный браузерный прогон новых экранов `Э-03`, `Э-05`–`Э-10` не выполнялся и вынесен в непроверенное в [lab/lab10/report.md](../lab/lab10/report.md).
+> Примечание: для всех обязательных ФТ (`ФТ-1`–`ФТ-33`) выполнены модульные и интеграционные тесты Django/PostgreSQL (`11` модульных + `84` интеграционных тестов, включая `test_mvp_regressions.py`, `test_security_acceptance.py`, `test_ui_acceptance.py`, `test_demo_login.py`, `test_final_review_fixes.py`), а также живой браузерный прогон в Chrome (`21` проверка: вход, список и «Кратко» с остатком и двойным временем, мобильное меню на `360px` без горизонтальной прокрутки, `DST time_gap`, `<dialog>` подтверждения удаления с повтором по тому же `Idempotency-Key`, диалог несохранённых изменений, live-предупреждение перерасхода и `404.html`). Нагрузочные замеры, внешний HTTPS/HSTS и кроссбраузерная матрица физических устройств вынесены в непроверенное в [lab/lab10/report.md](../lab/lab10/report.md).
 
 | ФТ | Сценарий / блок | Задачи | Код | Проверки | Исходный статус | Итоговый статус |
 | --- | --- | --- | --- | --- | --- | --- |
 | ФТ-1 | С-1 / Доступ (регистрация) | T-004 | `app/users/` | `app/users/tests/test_registration.py`, Б1–Б2 | готово | готово |
 | ФТ-2 | С-1 / Доступ (вход) | T-005 | `app/users/` | `app/users/tests/test_login.py`, Б1–Б2 | готово | готово |
 | ФТ-3 | С-1 / Доступ (выход) | T-006 | `app/users/` | `app/users/tests/test_logout.py`, `test_auth_boundary.py` | готово | готово |
-| ФТ-4 | С-1, К-9 / Доступ (владелец поездки) | T-008, T-009 | `app/users/access.py` | `test_trips_create.py`, `test_viewer.py`, `test_trips_delete.py` | не реализовано | готово |
+| ФТ-4 | С-1, К-9 / Доступ (владелец поездки) | T-008, T-009 | `app/users/access.py` | `test_trips_create.py`, `test_viewer.py`, `test_trips_delete.py`, `test_security_acceptance.py`, `test_demo_login.py`, `test_final_review_fixes.py` | не реализовано | готово |
 | ФТ-5 | С-2 / Поездки (создание) | T-008 | `app/trips/` | `app/trips/tests/test_trips_create.py` | не реализовано | готово |
 | ФТ-6 | С-2 / Поездки (валидация дат) | T-008, T-010 | `app/trips/services.py` | `test_trips_create.py`, `test_trips_update.py` | не реализовано | готово |
 | ФТ-7 | С-3 / Поездки (редактирование и предупреждения) | T-010 | `app/trips/` | `app/trips/tests/test_trips_update.py` | не реализовано | готово |
-| ФТ-8 | С-2–С-4 / Надёжное сохранение | T-007–T-014 | `app/saving/`, `app/static/saving/form.js` | `app/saving/tests/test_saving.py` + проверки повторов в `trips` | не реализовано | готово |
+| ФТ-8 | С-2–С-4 / Надёжное сохранение | T-007–T-014 | `app/saving/`, `app/static/saving/form.js` | `app/saving/tests/test_saving.py`, `test_security_acceptance.py`, `test_ui_acceptance.py`, Chrome E2E | не реализовано | готово |
 | ФТ-9 | С-5 / Поездки (подтверждённое удаление) | T-015 | `app/trips/`, `trip_detail.js` | `app/trips/tests/test_trips_delete.py` | не реализовано | готово |
 | ФТ-10 | С-5 / Поездки (каскадное удаление) | T-015 | `app/trips/services.py` | `app/trips/tests/test_trips_delete.py` | не реализовано | готово |
 | ФТ-11 | С-3 / Маршрут (добавление места) | T-011 | `app/itinerary/` | `app/itinerary/tests/test_places_create.py` | не реализовано | готово |
@@ -50,10 +50,10 @@
 | ФТ-24 | С-2 / Просмотр (список и сортировка) | T-009 | `app/viewer/` | `app/viewer/tests/test_viewer.py` | не реализовано | готово |
 | ФТ-25 | С-2 / Просмотр (открытие поездки) | T-009 | `app/viewer/` | `app/viewer/tests/test_viewer.py` | не реализовано | готово |
 | ФТ-26 | С-2 / Просмотр (заголовок, даты, описание) | T-009 | `app/viewer/` | `app/viewer/tests/test_viewer.py` | не реализовано | готово |
-| ФТ-27 | С-3 / Маршрут (порядок мест и ручной порядок) | T-011, T-012 | `app/itinerary/services.py` | `app/itinerary/tests/test_places_manage.py` | не реализовано | готово |
+| ФТ-27 | С-3 / Маршрут (порядок мест и ручной порядок) | T-011, T-012 | `app/itinerary/services.py` | `app/itinerary/tests/test_places_manage.py`, `test_mvp_regressions.py`, `test_final_review_fixes.py` | не реализовано | готово |
 | ФТ-28 | С-4 / Финансы (панель финансов и пустое состояние) | T-014 | `app/viewer/`, `app/finance/` | `test_expenses.py`, `test_viewer.py` | не реализовано | готово |
 | ФТ-29 | С-5 / Просмотр (доступ с другого устройства) | T-015 | `app/viewer/`, `app/users/` | `app/viewer/tests/test_cross_device.py` | не реализовано | готово |
 | ФТ-30 | С-3 / Маршрут (пересечения с учётом поясов) | T-011, T-012 | `app/itinerary/services.py` | `app/itinerary/tests/test_places_create.py` | не реализовано | готово |
 | ФТ-31 | С-3 / Маршрут (конец позже начала) | T-011, T-012 | `app/itinerary/services.py` | `app/itinerary/tests/test_places_create.py` | не реализовано | готово |
 | ФТ-32 | С-3 / Маршрут (местный часовой пояс IANA) | T-011, T-012 | `app/itinerary/timezone_utils.py` | `app/itinerary/tests/test_places_create.py` | не реализовано | готово |
-| ФТ-33 | С-3 / Маршрут (двойное время и DST) | T-011, T-012 | `app/itinerary/timezone_utils.py` | `app/itinerary/tests/test_places_create.py` | не реализовано | готово |
+| ФТ-33 | С-3 / Маршрут (двойное время и DST) | T-011, T-012 | `app/itinerary/timezone_utils.py`, `place_form.js` | `app/itinerary/tests/test_places_create.py`, `test_mvp_regressions.py`, Chrome E2E | не реализовано | готово |

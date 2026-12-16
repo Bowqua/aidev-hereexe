@@ -877,6 +877,7 @@ p {
 /* Terminal Hero + Stamped Monospace Heading */
 .terminal-hero {
     position: relative;
+    overflow: hidden;
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
@@ -1814,14 +1815,24 @@ textarea[aria-invalid="true"] {
 @media (max-width: 560px) {
     .frosted-nav__inner {
         padding-inline: 14px;
+        gap: 10px;
     }
 
-    .header-search__input {
-        width: 148px;
+    .header-tools {
+        flex-wrap: wrap;
+        max-width: 100%;
     }
 
+    .header-search {
+        flex: 1 1 100%;
+        width: 100%;
+        order: 4;
+    }
+
+    .header-search__input,
     .header-search__input:focus {
-        width: 178px;
+        width: 100%;
+        max-width: 100%;
     }
 
     .telemetry-bar,
@@ -1830,7 +1841,18 @@ textarea[aria-invalid="true"] {
     }
 
     .terminal-card {
-        padding: 20px 18px;
+        padding: 20px 16px;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .terminal-hero__controls,
+    .segmented-bar,
+    .ticket-row__actions,
+    .preview-footer,
+    .coord-footer {
+        flex-wrap: wrap;
+        max-width: 100%;
     }
 
     .coord-footer {
